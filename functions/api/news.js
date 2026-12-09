@@ -4,7 +4,9 @@ const FEEDS = [
   ["BBC Urdu", "https://feeds.bbci.co.uk/urdu/rss.xml", "پاکستان / دنیا"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "دنیا"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "کاروبار"],
-  ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "ٹیکنالوجی"]
+  ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "ٹیکنالوجی"],
+  ["TechCrunch", "https://techcrunch.com/feed/", "ٹیکنالوجی"],
+  ["Google News Technology", "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence&hl=en-PK&gl=PK&ceid=PK:en", "ٹیکنالوجی"]
 ];
 
 function decodeXml(value = "") {
