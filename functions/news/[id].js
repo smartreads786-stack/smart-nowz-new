@@ -28,7 +28,7 @@ export async function onRequest({ params }) {
   const id = String(params.id || "");
   if (!/^\d+$/.test(id)) return page("خبر دستیاب نہیں", "یہ خبر دستیاب نہیں۔");
   try {
-    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at,created_at&status=eq.published&id=eq." + encodeURIComponent(id) + "&limit=1";
+    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at,created_at&status=eq.published&title_en=not.is.null&id=eq." + encodeURIComponent(id) + "&limit=1";
     const response = await fetch(endpoint, {
       headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
       signal: AbortSignal.timeout(8000)
@@ -56,7 +56,7 @@ export async function onRequest({ params }) {
       ...(image ? { image: [image] } : {})
     };
     const html = `<!doctype html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | SMART NOWZ</title>
@@ -85,15 +85,15 @@ hr{border:0;border-top:1px solid #e5ebf1;margin:24px 0}
 </style>
 </head>
 <body>
-<header><a href="/">SMART NOWZ</a> — پاکستان اور دنیا کی تازہ خبریں</header>
+<header><a href="/">SMART NOWZ</a> — Latest news from Pakistan and around the world</header>
 <main>
 <div class="meta">${esc(story.category || "Latest News")} · SMART NOWZ</div>
 <h1>${esc(titleEn)}</h1>
 ${image ? '<img src="' + esc(image) + '" alt="' + esc(titleEn) + '">' : ""}
 ${story.summary_en ? '<p class="summary">' + esc(story.summary_en) + '</p>' : ""}
 <section class="story">${paragraphs(story.content_en || story.summary_en || "Open the original publisher link for the full report.")}</section>
-<div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">اصل ویب سائٹ پر مکمل خبر پڑھیں</a>' : ""}
-<a class="home" href="/">مزید خبریں دیکھیں</a></div>
+<div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Read the full story on the original website</a>' : ""}
+<a class="home" href="/">More news</a></div>
 </main>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"6eeeb9b1a5494009a6a0b8427a2b3ef1"}'></script>
 </body></html>`;
