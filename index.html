@@ -23,7 +23,7 @@ function render(){const w=words[lang];document.documentElement.lang=lang;documen
 function draw(){
  const w=words[lang],el=document.getElementById('news'),labels={pakistan:'پاکستان',world:'دنیا',business:'کاروبار',technology:'ٹیکنالوجی'};
  const categoryAliases={pakistan:['پاکستان','pakistan','bbc urdu'],world:['دنیا','world','international'],business:['کاروبار','business','finance','economy'],technology:['ٹیکنالوجی','technology','tech','artificial intelligence','ai']};
- const normalize=s=>String(s||'').toLocaleLowerCase().replace(/[\\s\\/|،,؛;:_-]+/g,'');
+ const normalize=s=>String(s||'').toLocaleLowerCase().replace(/[\s\/|،,؛;:_-]+/g,'');
  let shown=items.filter(x=>{if(selectedCategory==='all')return true;const category=normalize(x.category),source=normalize(x.source);return (categoryAliases[selectedCategory]||[]).some(term=>category.includes(normalize(term))||source.includes(normalize(term)))});
  if(searchTerm){const q=searchTerm.toLowerCase();shown=shown.filter(x=>[x.title,x.title_ur,x.title_en,x.source,x.category].join(' ').toLowerCase().includes(q))}
  document.getElementById('resultCount').textContent=(lang==='ur'?'نتائج: ':'Results: ')+shown.length;
