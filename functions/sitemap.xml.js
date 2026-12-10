@@ -12,7 +12,7 @@ export async function onRequest({ request }) {
   let urls = [`<url><loc>${xmlEscape(origin + "/")}</loc><lastmod>${today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>`];
 
   try {
-    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,published_at,created_at&status=eq.published&order=published_at.desc&limit=5000";
+    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,published_at,created_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=5000";
     const response = await fetch(endpoint, {
       headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
       signal: AbortSignal.timeout(8000)
