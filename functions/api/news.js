@@ -43,8 +43,13 @@ function parseFeed(xml, source, category) {
 
   return entries.map(({ xml: item, atom }) => {
     const title = readTag(item, "title");
-    const linkTag = item.match(/<link\b([^>]*)\/?>/i);
-    const atomHref = linkTag && linkTag[1].match(/\bhref=["']([^"']+)["']/i);
+    // Atom feeds may list a self link before the user-facing alternate link.
+    const linkTags = Array.from(item.matchAll(/<link\b([^>]*)\/?>/gi));
+    const alternateTag = linkTags.find(match => {
+      const rel = (match[1].match(/\brel=["']([^"']+)["']/i) || [])[1];
+      return !rel || rel.toLowerCase() === "alternate";
+    });
+    const atomHref = alternateTag && alternateTag[1].match(/\bhref=["']([^"']+)["']/i);
     const link = safeHttps(atom ? (atomHref ? atomHref[1] : "") : readTag(item, "link"));
     const imageMatch = item.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+url=["']([^"']+)["']/i);
     const date = readTag(item, "pubDate") || readTag(item, "published") || readTag(item, "updated") || readTag(item, "dc:date");
