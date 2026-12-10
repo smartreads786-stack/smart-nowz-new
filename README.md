@@ -7,7 +7,7 @@ Urdu and English news website. The home page displays publisher RSS headlines an
 - Connect the GitHub repository: `smartreads786-stack/smart-nowz-new`.
 - Framework preset: **None**.
 - Build command: leave blank.
-- Build output directory: `/` (repository root).
+- Build output directory: `.` (repository root).
 - Root directory: leave blank.
 - Deploy the `main` branch.
 
