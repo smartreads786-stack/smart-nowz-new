@@ -1,6 +1,6 @@
 # SMART NOWZ
 
-Urdu and English news website. The home page displays publisher RSS headlines and stories published through the Supabase-backed admin panel.
+English-language news website with an Urdu/English interface toggle. The home page displays English publisher RSS headlines and English stories published through the Supabase-backed admin panel.
 
 ## Cloudflare Pages deployment
 
@@ -37,7 +37,7 @@ Then add and verify the exact deployed Pages URL as a URL-prefix property in Goo
 
 ## Adsterra
 
-Adsterra is not enabled yet. Add the exact ad code from the approved Adsterra publisher account only after the site is live and the account/site is approved. Never place an unverified script or account credentials in this repository.
+Adsterra ad tags are configured in `index.html` (Popunder, Social Bar, Native Banner, and 300x250 Banner). The site Content Security Policy allows the configured ad script and frame hosts. Actual ad delivery still depends on Adsterra site/account approval, campaign availability, visitor region, and browser privacy/ad-block settings.
 
 ## Important
 
