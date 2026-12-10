@@ -1,6 +1,5 @@
 // SMART NOWZ — Cloudflare Pages live news endpoint.
 const FEEDS = [
-  ["BBC Urdu", "https://feeds.bbci.co.uk/urdu/rss.xml", "پاکستان / دنیا"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "دنیا"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "کاروبار"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "ٹیکنالوجی"],
@@ -70,14 +69,14 @@ function parseFeed(xml, source, category) {
 async function getPublishedStories() {
   try {
     const response = await fetch(
-      SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&order=published_at.desc&limit=40",
+      SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=40",
       { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) }
     );
     if (!response.ok) return [];
     const rows = await response.json();
     return rows.map(row => ({
       id: row.id,
-      title: row.title_ur || row.title_en || "SMART NOWZ",
+      title: row.title_en || "SMART NOWZ",
       title_ur: row.title_ur || "",
       title_en: row.title_en || "",
       link: safeHttps(row.source_url || ""),
