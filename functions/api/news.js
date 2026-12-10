@@ -76,6 +76,7 @@ async function getPublishedStories() {
     if (!response.ok) return [];
     const rows = await response.json();
     return rows.map(row => ({
+      id: row.id,
       title: row.title_ur || row.title_en || "SMART NOWZ",
       title_ur: row.title_ur || "",
       title_en: row.title_en || "",
