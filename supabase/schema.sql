@@ -36,7 +36,10 @@ alter table public.news enable row level security;
 drop policy if exists "Public can read published news" on public.news;
 create policy "Public can read published news"
 on public.news for select to anon, authenticated
-using (status = 'published');
+using (
+  status = 'published'
+  or (auth.jwt() ->> 'email') = 'smartreads786@gmail.com'
+);
 
 -- Only the site administrator can write or delete stories.
 drop policy if exists "Admin can insert news" on public.news;
