@@ -7,21 +7,75 @@ const FEEDS = [
   ["TechCrunch", "https://techcrunch.com/feed/", "ٹیکنالوجی"],
   ["Google News Technology", "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence&hl=en-PK&gl=PK&ceid=PK:en", "ٹیکنالوجی"]
 ];
+
 const SUPABASE_URL = "https://vzccjdrryswxymayjcae.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OPx6ZMALQOMr1ST9804-xw_olZbyjDB";
+
+function decodeXml(value = "") {
+  return String(value)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .trim();
+}
+
+function readTag(xml, name) {
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>", "i"));
+  return decodeXml(match ? match[1] : "");
+}
+
+function safeHttps(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function parseFeed(xml, source, category) {
+  const entries = [
+    ...Array.from(xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi), m => ({ xml: m[1], atom: false })),
+    ...Array.from(xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/gi), m => ({ xml: m[1], atom: true }))
+  ];
+
+  return entries.map(({ xml: item, atom }) => {
+    const title = readTag(item, "title");
+    const linkTag = item.match(/<link\b([^>]*)\/?>/i);
+    const atomHref = linkTag && linkTag[1].match(/\bhref=["']([^"']+)["']/i);
+    const link = safeHttps(atom ? (atomHref ? atomHref[1] : "") : readTag(item, "link"));
+    const imageMatch = item.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+url=["']([^"']+)["']/i);
+    const date = readTag(item, "pubDate") || readTag(item, "published") || readTag(item, "updated") || readTag(item, "dc:date");
+    const parsedDate = date ? new Date(date) : null;
+    const description = readTag(item, "description") || readTag(item, "summary") || readTag(item, "content:encoded");
+    return {
+      title,
+      link,
+      image: imageMatch ? safeHttps(decodeXml(imageMatch[1])) : "",
+      source,
+      category,
+      summary_en: description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 500),
+      published_at: parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : ""
+    };
+  }).filter(item => item.title && item.link);
+}
+
 async function getPublishedStories() {
   try {
-    const response = await fetch(SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&order=published_at.desc&limit=40", {
-      headers: { apikey: SUPABASE_KEY }
-    });
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&order=published_at.desc&limit=40",
+      { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) }
+    );
     if (!response.ok) return [];
     const rows = await response.json();
     return rows.map(row => ({
       title: row.title_ur || row.title_en || "SMART NOWZ",
       title_ur: row.title_ur || "",
       title_en: row.title_en || "",
-      link: row.source_url || "",
-      image: row.image_url || "",
+      link: safeHttps(row.source_url || ""),
+      image: safeHttps(row.image_url || ""),
       source: "SMART NOWZ",
       category: row.category || "پاکستان",
       summary_ur: row.summary_ur || "",
@@ -30,38 +84,68 @@ async function getPublishedStories() {
       content_en: row.content_en || "",
       published_at: row.published_at || ""
     }));
-  } catch (_) { return []; }
+  } catch (_) {
+    return [];
+  }
 }
 
-function decodeXml(value = "") {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
-}
-function readTag(xml, name) {
-  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
-  return decodeXml(match ? match[1] : "");
-}
-function parseFeed(xml, source, category) {
-  return Array.from(xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)).map(match => {
-    const item = match[1];
-    const imageMatch = item.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+url=["']([^"']+)["']/i);
-    return { title: readTag(item, "title"), link: readTag(item, "link"),
-      image: imageMatch ? decodeXml(imageMatch[1]) : "", source, category };
-  }).filter(item => item.title && /^https:\/\//i.test(item.link));
-}
 export async function onRequest(context) {
-  if (context.request.method !== "GET") return Response.json({success:false,error:"Method not allowed"},{status:405});
+  if (context.request.method !== "GET") {
+    return Response.json({ success: false, error: "Method not allowed" }, { status: 405, headers: { Allow: "GET" } });
+  }
+
   const [feedResults, ownStories] = await Promise.all([
     Promise.allSettled(FEEDS.map(async ([source, feedUrl, category]) => {
-      const response = await fetch(feedUrl, {headers:{"User-Agent":"Mozilla/5.0 (compatible; SMART-NOWZ/1.0)","Accept":"application/rss+xml, application/xml, text/xml, */*"},cf:{cacheTtl:300,cacheEverything:true}});
+      const response = await fetch(feedUrl, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; SMART-NOWZ/1.0)",
+          "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
+        },
+        cf: { cacheTtl: 300, cacheEverything: true },
+        signal: AbortSignal.timeout(10000)
+      });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
     })),
     getPublishedStories()
   ]);
-  const headlines = feedResults.flatMap(result => result.status === "fulfilled" ? result.value : []);
-  const items = [...ownStories, ...headlines].slice(0,100);
-  if (!items.length) return Response.json({success:false,error:"News feeds are temporarily unavailable",feedsFailed:feedResults.filter(x=>x.status==="rejected").length},{status:502,headers:{"Cache-Control":"no-store"}});
-  return Response.json({success:true,count:items.length,items,ownNewsCount:ownStories.length},{headers:{"Cache-Control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600"}});
+
+  const successfulFeeds = feedResults.filter(result => result.status === "fulfilled").length;
+  const failedFeeds = feedResults.length - successfulFeeds;
+  const combined = [...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])];
+  const seen = new Set();
+  const items = combined.filter(item => {
+    const key = item.link || item.title.toLocaleLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((a, b) => {
+    const at = Date.parse(a.published_at || "") || 0;
+    const bt = Date.parse(b.published_at || "") || 0;
+    return bt - at;
+  }).slice(0, 100);
+
+  if (!items.length) {
+    return Response.json({
+      success: false,
+      error: "News feeds are temporarily unavailable",
+      feedsFailed: failedFeeds,
+      feedsChecked: FEEDS.length
+    }, { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+
+  return Response.json({
+    success: true,
+    count: items.length,
+    items,
+    ownNewsCount: ownStories.length,
+    feedsChecked: FEEDS.length,
+    feedsSucceeded: successfulFeeds,
+    feedsFailed: failedFeeds
+  }, {
+    headers: {
+      "Cache-Control": "public, max-age=60, s-maxage=180, stale-while-revalidate=300",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
 }
