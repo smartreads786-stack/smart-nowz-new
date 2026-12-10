@@ -3,8 +3,8 @@ const FEEDS = [
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
-  ["TechCrunch", "https://techcrunch.com/feed/", "ٹیکنالوجی"],
-  ["Google News Technology", "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence&hl=en-PK&gl=PK&ceid=PK:en", "ٹیکنالوجی"]
+  ["TechCrunch", "https://techcrunch.com/feed/", "Technology"],
+  ["Google News Technology", "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence&hl=en-PK&gl=PK&ceid=PK:en", "Technology"]
 ];
 
 const SUPABASE_URL = "https://vzccjdrryswxymayjcae.supabase.co";
@@ -82,7 +82,7 @@ async function getPublishedStories() {
       link: safeHttps(row.source_url || ""),
       image: safeHttps(row.image_url || ""),
       source: "SMART NOWZ",
-      category: ({ "پاکستان":"Pakistan", "دنیا":"World", "کاروبار":"Business", "ٹیکنالوجی":"Technology", "کھیل":"Sports", "صحت":"Health", "تعلیم":"Education" }[row.category] || row.category || "Pakistan"),
+      category: ({ "پاکستان":"Pakistan", "دنیا":"World", "کاروبار":"Business", "Technology":"Technology", "کھیل":"Sports", "صحت":"Health", "تعلیم":"Education" }[row.category] || row.category || "Pakistan"),
       summary_ur: row.summary_ur || "",
       summary_en: row.summary_en || "",
       content_ur: row.content_ur || "",
