@@ -19,7 +19,7 @@ function paragraphs(value = "") {
     .map(part => "<p>" + esc(part).replace(/\n/g, "<br>") + "</p>").join("\n");
 }
 function page(title, message, status = 404) {
-  return new Response(`<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | SMART NOWZ</title><meta name="robots" content="noindex,follow"></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:20px;line-height:2"><h1>SMART NOWZ</h1><p>${esc(message)}</p><a href="/">ہوم پیج پر واپس جائیں</a></body></html>`, {
+  return new Response(`<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | SMART NOWZ</title><meta name="robots" content="noindex,follow"></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:20px;line-height:2"><h1>SMART NOWZ</h1><p>${esc(message)}</p><a href="/">ہوم پیج پر واپس جائیں</a></body></html>`, {
     status, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" }
   });
 }
@@ -37,10 +37,9 @@ export async function onRequest({ params }) {
     const rows = await response.json();
     const story = rows[0];
     if (!story) return page("خبر دستیاب نہیں", "یہ خبر موجود نہیں یا شائع نہیں کی گئی۔");
-    const titleUr = story.title_ur || story.title_en || "SMART NOWZ";
-    const titleEn = story.title_en || "";
-    const title = titleUr;
-    const description = (story.summary_ur || story.summary_en || story.content_ur || titleUr).slice(0, 300);
+    const titleEn = story.title_en || "SMART NOWZ";
+    const title = titleEn;
+    const description = (story.summary_en || story.content_en || titleEn).slice(0, 300);
     const image = safeUrl(story.image_url || "");
     const source = safeUrl(story.source_url || "");
     const canonical = SITE + "/news/" + encodeURIComponent(id);
@@ -51,7 +50,7 @@ export async function onRequest({ params }) {
       headline: title,
       datePublished: date,
       dateModified: date,
-      inLanguage: "ur",
+      inLanguage: "en",
       mainEntityOfPage: canonical,
       publisher: { "@type": "Organization", name: "SMART NOWZ", url: SITE },
       ...(image ? { image: [image] } : {})
@@ -88,13 +87,11 @@ hr{border:0;border-top:1px solid #e5ebf1;margin:24px 0}
 <body>
 <header><a href="/">SMART NOWZ</a> — پاکستان اور دنیا کی تازہ خبریں</header>
 <main>
-<div class="meta">${esc(story.category || "تازہ خبر")} · SMART NOWZ</div>
-<h1>${esc(titleUr)}</h1>
-${titleEn ? '<h2 class="en">' + esc(titleEn) + '</h2>' : ""}
-${image ? '<img src="' + esc(image) + '" alt="' + esc(titleUr) + '">' : ""}
-${story.summary_ur ? '<p class="summary">' + esc(story.summary_ur) + '</p>' : ""}
-<section class="story">${paragraphs(story.content_ur || story.summary_ur || "مکمل تفصیل کے لیے اصل خبر رساں ادارے کا لنک کھولیں۔")}</section>
-${story.content_en || story.summary_en ? '<hr><section class="story en">' + paragraphs(story.content_en || story.summary_en) + '</section>' : ""}
+<div class="meta">${esc(story.category || "Latest News")} · SMART NOWZ</div>
+<h1>${esc(titleEn)}</h1>
+${image ? '<img src="' + esc(image) + '" alt="' + esc(titleEn) + '">' : ""}
+${story.summary_en ? '<p class="summary">' + esc(story.summary_en) + '</p>' : ""}
+<section class="story">${paragraphs(story.content_en || story.summary_en || "Open the original publisher link for the full report.")}</section>
 <div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">اصل ویب سائٹ پر مکمل خبر پڑھیں</a>' : ""}
 <a class="home" href="/">مزید خبریں دیکھیں</a></div>
 </main>
