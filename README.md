@@ -37,7 +37,7 @@ Then add and verify the exact deployed Pages URL as a URL-prefix property in Goo
 
 ## Adsterra
 
-Adsterra ad tags are configured in `index.html` (Popunder, Social Bar, Native Banner, and 300x250 Banner). The site Content Security Policy allows the configured ad script and frame hosts. Actual ad delivery still depends on Adsterra site/account approval, campaign availability, visitor region, and browser privacy/ad-block settings.
+Only the Native Banner placement is configured in `index.html`. The 300x250 banner, Popunder, and Social Bar placements have been removed. Adult ad categories should remain disabled in the Adsterra account. Actual ad delivery still depends on Adsterra site/account approval, campaign availability, visitor region, and browser privacy/ad-block settings.
 
 ## Important
 
