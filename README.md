@@ -1,2 +1,43 @@
-# smart-nowz-new
-SMART NOWZ – Urdu and English News Website
+# SMART NOWZ
+
+Urdu and English news website. The home page displays publisher RSS headlines and stories published through the Supabase-backed admin panel.
+
+## Cloudflare Pages deployment
+
+- Connect the GitHub repository: `smartreads786-stack/smart-nowz-new`.
+- Framework preset: **None**.
+- Build command: leave blank.
+- Build output directory: `/` (repository root).
+- Root directory: leave blank.
+- Deploy the `main` branch.
+
+The Cloudflare Pages Functions are in `functions/`:
+- `/api/news` — publisher RSS headlines plus published SMART NOWZ stories.
+- `/sitemap.xml` — dynamic sitemap using the deployed hostname.
+- `/robots.txt` — crawler instructions and sitemap location.
+
+## Supabase setup (required for admin publishing)
+
+1. Open the Supabase project used by `admin.html`.
+2. Open **SQL Editor**.
+3. Run the complete script in `supabase/schema.sql`.
+4. In Supabase Authentication, create/confirm the admin user `smartreads786@gmail.com`.
+5. Add the deployed Cloudflare Pages URL to Authentication > URL Configuration > Redirect URLs (include `https://YOUR-SITE.pages.dev/admin.html`).
+
+The SQL enables row-level security: visitors can read published stories only; only the authenticated admin email can create, edit, or delete stories. The browser uses the Supabase publishable key, never a service-role key.
+
+## Google Search Console
+
+After the site is deployed, open:
+- `https://YOUR-SITE.pages.dev/google5ede152eb2bcf56d.html` to verify the HTML file.
+- `https://YOUR-SITE.pages.dev/sitemap.xml` to inspect the sitemap.
+
+Then submit `sitemap.xml` in Google Search Console.
+
+## Adsterra
+
+Adsterra is not enabled yet. Add the exact ad code from the approved Adsterra publisher account only after the site is live and the account/site is approved. Never place an unverified script or account credentials in this repository.
+
+## Important
+
+A GitHub commit does not itself prove that Cloudflare has deployed the latest version. Confirm the latest deployment in Cloudflare Pages before submitting the sitemap or testing the live URLs.
