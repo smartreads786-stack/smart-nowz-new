@@ -119,9 +119,17 @@ export async function onRequest(context) {
 
   const successfulFeeds = feedResults.filter(result => result.status === "fulfilled").length;
   const failedFeeds = feedResults.length - successfulFeeds;
+  const feedDiagnostics = feedResults.map((result, index) => ({
+    source: FEEDS[index][0],
+    category: FEEDS[index][2],
+    success: result.status === "fulfilled",
+    itemCount: result.status === "fulfilled" ? result.value.length : 0,
+    error: result.status === "rejected" ? String(result.reason && result.reason.message || result.reason).slice(0, 180) : ""
+  }));
+
   const combined = [...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])];
   const seen = new Set();
-  const items = combined.filter(item => {
+  const uniqueItems = combined.filter(item => {
     const key = item.link || item.title.toLocaleLowerCase();
     if (!key || seen.has(key)) return false;
     seen.add(key);
@@ -130,14 +138,40 @@ export async function onRequest(context) {
     const at = Date.parse(a.published_at || "") || 0;
     const bt = Date.parse(b.published_at || "") || 0;
     return bt - at;
-  }).slice(0, 100);
+  });
 
+  // Keep category feeds visible instead of letting high-volume feeds crowd
+  // Pakistan and Sports out of the 100-story homepage response.
+  const selected = [];
+  const selectedKeys = new Set();
+  const categoryCounts = new Map();
+  for (const item of uniqueItems) {
+    const category = String(item.category || "Other");
+    const count = categoryCounts.get(category) || 0;
+    if (count < 25) {
+      selected.push(item);
+      selectedKeys.add(item.link || item.title.toLocaleLowerCase());
+      categoryCounts.set(category, count + 1);
+    }
+  }
+  if (selected.length < 100) {
+    for (const item of uniqueItems) {
+      const key = item.link || item.title.toLocaleLowerCase();
+      if (!selectedKeys.has(key)) {
+        selected.push(item);
+        selectedKeys.add(key);
+        if (selected.length === 100) break;
+      }
+    }
+  }
+  const items = selected.slice(0, 100);
   if (!items.length) {
     return Response.json({
       success: false,
       error: "News feeds are temporarily unavailable",
       feedsFailed: failedFeeds,
-      feedsChecked: FEEDS.length
+      feedsChecked: FEEDS.length,
+      feedDiagnostics
     }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 
@@ -148,7 +182,8 @@ export async function onRequest(context) {
     ownNewsCount: ownStories.length,
     feedsChecked: FEEDS.length,
     feedsSucceeded: successfulFeeds,
-    feedsFailed: failedFeeds
+    feedsFailed: failedFeeds,
+    feedDiagnostics
   }, {
     headers: {
       "Cache-Control": "public, max-age=60, s-maxage=180, stale-while-revalidate=300",
