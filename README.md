@@ -13,7 +13,8 @@ Urdu and English news website. The home page displays publisher RSS headlines an
 
 The Cloudflare Pages Functions are in `functions/`:
 - `/api/news` — publisher RSS headlines plus published SMART NOWZ stories.
-- `/sitemap.xml` — dynamic sitemap using the deployed hostname.
+- `/sitemap.xml` — dynamic sitemap including every published SMART NOWZ article.
+- `/news/<id>` — server-rendered, indexable article pages with canonical metadata and NewsArticle structured data.
 - `/robots.txt` — crawler instructions and sitemap location.
 
 ## Supabase setup (required for admin publishing)
@@ -32,7 +33,7 @@ After the site is deployed, open:
 - `https://YOUR-SITE.pages.dev/google5ede152eb2bcf56d.html` to verify the HTML file.
 - `https://YOUR-SITE.pages.dev/sitemap.xml` to inspect the sitemap.
 
-Then submit `sitemap.xml` in Google Search Console.
+Then add and verify the exact deployed Pages URL as a URL-prefix property in Google Search Console, then submit `sitemap.xml`. The existing GSC Wizard connection may point to a different hostname; use the exact production hostname.
 
 ## Adsterra
 
