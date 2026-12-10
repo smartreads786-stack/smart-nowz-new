@@ -105,7 +105,8 @@ ${story.content_en || story.summary_en ? '<hr><section class="story en">' + para
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
         "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "strict-origin-when-cross-origin"
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; frame-ancestors 'none'"
       }
     });
   } catch (_) {
