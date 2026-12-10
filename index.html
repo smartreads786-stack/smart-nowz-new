@@ -38,16 +38,16 @@ function draw(){
  document.getElementById('resultCount').textContent=(lang==='ur'?'نتائج: ':'Results: ')+shown.length;
  if(!shown.length){el.innerHTML='<div class="empty">'+(items.length?(lang==='ur'?'کوئی خبر نہیں ملی۔ تلاش یا زمرہ تبدیل کریں۔':'No matching stories. Change your search or category.'):w.empty)+'</div>';return}
  el.innerHTML=shown.map((x,i)=>{
-  const title=lang==='ur'?(x.title_ur||x.title):(x.title_en||x.title_ur||x.title),link=(x.source==="SMART NOWZ"&&x.id)?("/news/"+encodeURIComponent(x.id)):safeUrl(x.link);
+  const title=x.title_en||x.title||'',link=(x.source==="SMART NOWZ"&&x.id)?("/news/"+encodeURIComponent(x.id)):safeUrl(x.link);
   return '<article class="card" data-story="'+i+'">'+(x.image?'<img loading="lazy" src="'+safeUrl(x.image)+'" alt="" onerror="this.remove()">':'<div class="noimg"></div>')+'<div class="meta"><span>'+esc(x.source)+'</span><span>'+esc(x.category)+'</span></div><h3>'+esc(title)+'</h3>'+(link!=='#'?'<a href="'+link+'" target="_blank" rel="noopener noreferrer" data-open="true">'+w.read+'</a>':'')+'</article>';
  }).join('');
- document.getElementById('breakingText').textContent=shown.slice(0,3).map(x=>lang==='ur'?(x.title_ur||x.title):(x.title_en||x.title_ur||x.title)).join(' • ');
+ document.getElementById('breakingText').textContent=shown.slice(0,3).map(x=>x.title_en||x.title||'').join(' • ');
  el.querySelectorAll('[data-story]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('a'))return;openStory(shown[Number(card.dataset.story)])}));
 }
 function openStory(x){
  document.getElementById('detailMeta').textContent=(x.source||'')+' · '+(x.category||'');
- document.getElementById('detailTitle').textContent=lang==='ur'?(x.title_ur||x.title):(x.title_en||x.title_ur||x.title);
- document.getElementById('detailSummary').textContent=lang==='ur'?(x.content_ur||x.summary_ur||'یہ سرخی اصل خبر رساں ادارے سے حاصل کی گئی ہے۔ مکمل تفصیل کے لیے اصل خبر کا لنک کھولیں۔'):(x.content_en||x.summary_en||'This headline is provided by the publisher. Open the original link for the full report.');
+ document.getElementById('detailTitle').textContent=x.title_en||x.title||'';
+ document.getElementById('detailSummary').textContent=x.content_en||x.summary_en||'Open the original publisher link for the full report.';
  const read=document.getElementById('detailRead');read.style.display=safeUrl(x.link)==='#'?'none':'inline-block';
  read.onclick=()=>{const u=safeUrl(x.link);if(u!=='#')window.open(u,'_blank','noopener')};
  document.getElementById('storyDetail').classList.add('open');
