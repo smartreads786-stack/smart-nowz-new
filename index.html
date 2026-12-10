@@ -38,7 +38,7 @@ function draw(){
  document.getElementById('resultCount').textContent=(lang==='ur'?'نتائج: ':'Results: ')+shown.length;
  if(!shown.length){el.innerHTML='<div class="empty">'+(items.length?(lang==='ur'?'کوئی خبر نہیں ملی۔ تلاش یا زمرہ تبدیل کریں۔':'No matching stories. Change your search or category.'):w.empty)+'</div>';return}
  el.innerHTML=shown.map((x,i)=>{
-  const title=lang==='ur'?(x.title_ur||x.title):(x.title_en||x.title_ur||x.title),link=safeUrl(x.link);
+  const title=lang==='ur'?(x.title_ur||x.title):(x.title_en||x.title_ur||x.title),link=(x.source==="SMART NOWZ"&&x.id)?("/news/"+encodeURIComponent(x.id)):safeUrl(x.link);
   return '<article class="card" data-story="'+i+'">'+(x.image?'<img loading="lazy" src="'+safeUrl(x.image)+'" alt="" onerror="this.remove()">':'<div class="noimg"></div>')+'<div class="meta"><span>'+esc(x.source)+'</span><span>'+esc(x.category)+'</span></div><h3>'+esc(title)+'</h3>'+(link!=='#'?'<a href="'+link+'" target="_blank" rel="noopener noreferrer" data-open="true">'+w.read+'</a>':'')+'</article>';
  }).join('');
  document.getElementById('breakingText').textContent=shown.slice(0,3).map(x=>lang==='ur'?(x.title_ur||x.title):(x.title_en||x.title_ur||x.title)).join(' • ');
