@@ -1,8 +1,8 @@
 // SMART NOWZ — Cloudflare Pages live news endpoint.
 const FEEDS = [
-  ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "دنیا"],
-  ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "کاروبار"],
-  ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "ٹیکنالوجی"],
+  ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
+  ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
+  ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
   ["TechCrunch", "https://techcrunch.com/feed/", "ٹیکنالوجی"],
   ["Google News Technology", "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence&hl=en-PK&gl=PK&ceid=PK:en", "ٹیکنالوجی"]
 ];
@@ -82,7 +82,7 @@ async function getPublishedStories() {
       link: safeHttps(row.source_url || ""),
       image: safeHttps(row.image_url || ""),
       source: "SMART NOWZ",
-      category: row.category || "پاکستان",
+      category: ({ "پاکستان":"Pakistan", "دنیا":"World", "کاروبار":"Business", "ٹیکنالوجی":"Technology", "کھیل":"Sports", "صحت":"Health", "تعلیم":"Education" }[row.category] || row.category || "Pakistan"),
       summary_ur: row.summary_ur || "",
       summary_en: row.summary_en || "",
       content_ur: row.content_ur || "",
