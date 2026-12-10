@@ -16,6 +16,20 @@ create table if not exists public.news (
   created_at timestamptz not null default now()
 );
 
+-- Ensure every column expected by the admin panel and public API exists.
+alter table public.news add column if not exists title_ur text;
+alter table public.news add column if not exists title_en text;
+alter table public.news add column if not exists category text default 'پاکستان';
+alter table public.news add column if not exists image_url text;
+alter table public.news add column if not exists summary_ur text;
+alter table public.news add column if not exists summary_en text;
+alter table public.news add column if not exists content_ur text;
+alter table public.news add column if not exists content_en text;
+alter table public.news add column if not exists source_url text;
+alter table public.news add column if not exists status text default 'draft';
+alter table public.news add column if not exists published_at timestamptz;
+alter table public.news add column if not exists created_at timestamptz default now();
+
 alter table public.news enable row level security;
 
 -- Visitors can read published stories only.
