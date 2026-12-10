@@ -24,7 +24,7 @@ function draw(){
  const categoryAliases={pakistan:['پاکستان','pakistan','bbc urdu'],world:['دنیا','world','international'],business:['کاروبار','business','finance','economy'],technology:['ٹیکنالوجی','technology','tech','artificial intelligence','ai']};
  const normalize=s=>String(s||'').toLocaleLowerCase().replace(/[\s\/|،,؛;:_-]+/g,'');
  let shown=items.filter(x=>{if(selectedCategory==='all')return true;const category=normalize(x.category),source=normalize(x.source);return (categoryAliases[selectedCategory]||[]).some(term=>category.includes(normalize(term))||source.includes(normalize(term)))});
- if(searchTerm){const q=searchTerm.toLowerCase();shown=shown.filter(x=>[x.title,x.title_ur,x.title_en,x.source,x.category].join(' ').toLowerCase().includes(q))}
+ if(searchTerm){const normalizeSearch=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\s\\u200c\\u200d]+/g,' ').trim();const q=normalizeSearch(searchTerm);shown=shown.filter(x=>normalizeSearch([x.title,x.title_ur,x.title_en,x.summary_ur,x.summary_en,x.content_ur,x.content_en,x.source,x.category].filter(Boolean).join(' ')).includes(q))}
  document.getElementById('resultCount').textContent=(lang==='ur'?'نتائج: ':'Results: ')+shown.length;
  if(!shown.length){el.innerHTML='<div class="empty">'+(items.length?(lang==='ur'?'کوئی خبر نہیں ملی۔ تلاش یا زمرہ تبدیل کریں۔':'No matching stories. Change your search or category.'):w.empty)+'</div>';return}
  el.innerHTML=shown.map((x,i)=>{
