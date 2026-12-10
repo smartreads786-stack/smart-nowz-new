@@ -98,6 +98,7 @@ ${story.content_en || story.summary_en ? '<hr><section class="story en">' + para
 <div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">اصل ویب سائٹ پر مکمل خبر پڑھیں</a>' : ""}
 <a class="home" href="/">مزید خبریں دیکھیں</a></div>
 </main>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"6eeeb9b1a5494009a6a0b8427a2b3ef1"}'></script>
 </body></html>`;
     return new Response(html, {
       headers: {
