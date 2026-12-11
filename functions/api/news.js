@@ -52,14 +52,21 @@ function parseFeed(xml, source, category) {
     });
     const atomHref = alternateTag && alternateTag[1].match(/\bhref=["']([^"']+)["']/i);
     const link = safeHttps(atom ? (atomHref ? atomHref[1] : "") : readTag(item, "link"));
-    const imageMatch = item.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+url=["']([^"']+)["']/i);
+    // Publishers place article photos in media tags or inside RSS description HTML.
+    // Decode escaped HTML before checking embedded <img> tags.
+    const decodedItem = decodeXml(item);
+    const imageMatch =
+      item.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+url=["']([^"']+)["']/i) ||
+      item.match(/<itunes:image[^>]+href=["']([^"']+)["']/i) ||
+      decodedItem.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i) ||
+      decodedItem.match(/<img\b[^>]*\bsrcset=["']([^"']+)["']/i);
     const date = readTag(item, "pubDate") || readTag(item, "published") || readTag(item, "updated") || readTag(item, "dc:date");
     const parsedDate = date ? new Date(date) : null;
     const description = readTag(item, "description") || readTag(item, "summary") || readTag(item, "content:encoded");
     return {
       title,
       link,
-      image: imageMatch ? safeHttps(decodeXml(imageMatch[1])) : "",
+      image: imageMatch ? safeHttps(decodeXml(imageMatch[1]).split(",")[0].trim().split(/\s+/)[0]) : "",
       source,
       category,
       summary_en: description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 500),
