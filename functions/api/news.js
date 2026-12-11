@@ -75,6 +75,46 @@ function parseFeed(xml, source, category) {
   }).filter(item => item.title && item.link);
 }
 
+async function resolveArticleImage(link) {
+  try {
+    const response = await fetch(link, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; SMART-NOWZ/1.0)", "Accept": "text/html,application/xhtml+xml" },
+      signal: AbortSignal.timeout(5000),
+      cf: { cacheTtl: 3600, cacheEverything: true }
+    });
+    if (!response.ok) return "";
+    const html = (await response.text()).slice(0, 250000);
+    const patterns = [
+      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i
+    ];
+    for (const pattern of patterns) {
+      const match = html.match(pattern);
+      if (match) {
+        const image = safeHttps(new URL(decodeXml(match[1]), link).href);
+        if (image) return image;
+      }
+    }
+    return "";
+  } catch (_) {
+    return "";
+  }
+}
+
+async function addMissingArticleImages(stories) {
+  const candidates = stories.filter(story => !story.image && story.link).slice(0, 60);
+  let next = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (next < candidates.length) {
+      const story = candidates[next++];
+      story.image = await resolveArticleImage(story.link);
+    }
+  }));
+  return stories;
+}
+
 async function getPublishedStories() {
   try {
     const response = await fetch(
@@ -171,7 +211,7 @@ export async function onRequest(context) {
       }
     }
   }
-  const items = selected.slice(0, 100);
+  const items = await addMissingArticleImages(selected.slice(0, 100));
   if (!items.length) {
     return Response.json({
       success: false,
