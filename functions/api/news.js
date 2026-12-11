@@ -1,7 +1,9 @@
 // SMART NOWZ — Cloudflare Pages live news endpoint.
 const FEEDS = [
-  // BBC Asia feed, filtered below so only Pakistan-related stories appear in Pakistan.
+  // BBC Asia is filtered for Pakistan-related headlines; the main BBC feed
+  // provides a reliable fallback source for Pakistan and other sections.
   ["BBC Pakistan (Asia)", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "Pakistan"],
+  ["BBC News Top Stories", "https://feeds.bbci.co.uk/news/rss.xml", "World"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
