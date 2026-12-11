@@ -3,7 +3,7 @@ const FEEDS = [
   // BBC Asia is filtered for Pakistan-related headlines; the main BBC feed
   // provides a reliable fallback source for Pakistan and other sections.
   ["BBC Pakistan (Asia)", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "Pakistan"],
-  ["BBC News Top Stories", "https://feeds.bbci.co.uk/news/rss.xml", "World"],
+  ["BBC Pakistan (Top Stories)", "https://feeds.bbci.co.uk/news/rss.xml", "Pakistan"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
@@ -77,7 +77,7 @@ function parseFeed(xml, source, category) {
     if (!item.title || !item.link) return false;
     if (category !== "Pakistan") return true;
     // Do not label general Asia stories as Pakistan news.
-    const pakistanTerms = /\\bpakistan\\b|\\bpakistani\\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif/i;
+    const pakistanTerms = /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif/i;
     return pakistanTerms.test(item.title + " " + item.summary_en);
   });
 }
