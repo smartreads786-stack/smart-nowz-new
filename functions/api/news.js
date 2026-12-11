@@ -219,7 +219,9 @@ export async function onRequest(context) {
       }
     }
   }
-  const items = await addMissingArticleImages(selected.slice(0, 100));
+  // Do not fetch each publisher article page during the homepage API request.
+  // RSS-provided images are used immediately; this avoids up to 16 extra network waits.
+  const items = selected.slice(0, 100);
   if (!items.length) {
     return Response.json({
       success: false,
