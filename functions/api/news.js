@@ -11,8 +11,6 @@ const FEEDS = [
   ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"]
 ];
 
-const SUPABASE_URL = "https://vzccjdrryswxymayjcae.supabase.co";
-const SUPABASE_KEY = "sb_publishable_OPx6ZMALQOMr1ST9804-xw_olZbyjDB";
 
 function decodeXml(value = "") {
   return String(value)
@@ -123,11 +121,14 @@ async function addMissingArticleImages(stories) {
   return stories;
 }
 
-async function getPublishedStories() {
+async function getPublishedStories(env) {
+  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/+$/, "");
+  const supabaseKey = String(env.SUPABASE_KEY || "");
+  if (!supabaseUrl || !supabaseKey) return [];
   try {
     const response = await fetch(
-      SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=40",
-      { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(5000) }
+      supabaseUrl + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=40",
+      { headers: { apikey: supabaseKey }, signal: AbortSignal.timeout(5000) }
     );
     if (!response.ok) return [];
     const rows = await response.json();
@@ -169,7 +170,7 @@ export async function onRequest(context) {
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
     })),
-    getPublishedStories()
+    getPublishedStories(context.env || {})
   ]);
 
   const successfulFeeds = feedResults.filter(result => result.status === "fulfilled").length;
