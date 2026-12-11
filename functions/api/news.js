@@ -162,7 +162,7 @@ export async function onRequest(context) {
           "User-Agent": "Mozilla/5.0 (compatible; SMART-NOWZ/1.0)",
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
-        cf: { cacheTtl: 300, cacheEverything: true },
+        cf: { cacheTtl: 120, cacheEverything: true },
         signal: AbortSignal.timeout(10000)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
@@ -240,7 +240,7 @@ export async function onRequest(context) {
     feedDiagnostics
   }, {
     headers: {
-      "Cache-Control": "public, max-age=60, s-maxage=180, stale-while-revalidate=300",
+      "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120",
       "X-Content-Type-Options": "nosniff"
     }
   });
