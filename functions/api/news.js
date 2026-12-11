@@ -122,7 +122,7 @@ async function addMissingArticleImages(stories) {
 }
 
 async function getPublishedStories(env) {
-  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/+$/, "");
+  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\/+$/, "");
   const supabaseKey = String(env.SUPABASE_KEY || "");
   if (!supabaseUrl || !supabaseKey) return [];
   try {
