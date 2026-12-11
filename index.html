@@ -131,6 +131,41 @@ let newsLoadRunning=false;
 async function load(){if(newsLoadRunning)return;newsLoadRunning=true;if(!items.length){$('newsGrid').innerHTML='<div class="empty">Loading headlines…</div>';$('updated').textContent='Loading…'}try{const r=await fetch('/api/news',{cache:'default'});const d=await r.json();if(!r.ok)throw Error(d.error||'News feed error');items=Array.isArray(d.items)?d.items:[];try{draw()}catch(renderError){console.error('SMART NOWZ render error:',renderError);const list=items.filter(x=>x&&x.title&&x.link).slice(0,30);$('featureCard').innerHTML=list.length?'<div class="empty">Headlines are available below.</div>':'<div class="empty">'+words[lang].empty+'</div>';$('newsGrid').innerHTML=list.map(x=>'<article class="news-card"><img loading="lazy" src="'+imageOf(x)+'" alt=""><div class="body"><div class="meta">'+esc(x.category||'News')+' · '+esc(x.source||'')+'</div><h3>'+esc(titleOf(x))+'</h3><a href="'+safeUrl(x.link)+'" target="_blank" rel="noopener noreferrer">Read full story →</a></div></article>').join('');$('resultCount').textContent='Results: '+list.length}$('updated').textContent=words[lang].updated+': '+new Date().toLocaleTimeString(lang==='ur'?'ur-PK':'en-US')}catch(e){$('updated').textContent='News feed temporarily unavailable';if(!items.length){$('featureCard').innerHTML='<div class="empty">'+words[lang].empty+'</div>';$('newsGrid').innerHTML=''}}finally{newsLoadRunning=false}}
 $('year').textContent=new Date().getFullYear();$('dateLine').textContent=new Date().toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · SMART NOWZ';applyLanguage();load();setInterval(()=>{if(!document.hidden)load()},2*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script>
+<script>
+/* Independent news renderer: keeps headlines visible if the main page renderer fails. */
+(async function(){
+  try {
+    const response = await fetch('/api/news?view=home', {cache:'no-store'});
+    const payload = await response.json();
+    if (!response.ok || !Array.isArray(payload.items) || !payload.items.length) return;
+    const grid = document.getElementById('newsGrid');
+    if (!grid) return;
+    const stories = payload.items.filter(item => item && (item.title || item.title_en) && item.link).slice(0, 24);
+    if (!stories.length) return;
+    grid.innerHTML = '';
+    stories.forEach(item => {
+      const article = document.createElement('article');
+      article.className = 'news-card';
+      const img = document.createElement('img');
+      img.loading = 'lazy'; img.alt = ''; img.src = item.image || '';
+      img.onerror = function(){ this.style.display = 'none'; };
+      const body = document.createElement('div'); body.className = 'body';
+      const meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = (item.category || 'News') + ' · ' + (item.source || '');
+      const heading = document.createElement('h3');
+      heading.textContent = item.title_en || item.title || 'Latest news update';
+      const link = document.createElement('a');
+      link.href = item.link; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.textContent = 'Read full story →';
+      body.append(meta, heading, link); article.append(img, body); grid.append(article);
+    });
+    const count = document.getElementById('resultCount');
+    if (count && (!count.textContent || count.textContent.includes('0'))) count.textContent = 'Results: ' + stories.length;
+  } catch (error) {
+    console.error('SMART NOWZ independent news renderer:', error);
+  }
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6eeeb9b1a5494009a6a0b8427a2b3ef1"}'></script><!-- End Cloudflare Web Analytics -->
 <script data-cfasync="false" src="https://bauval.org/14/08745060a18ec45b610b2e61a2e710b0"></script>
 
