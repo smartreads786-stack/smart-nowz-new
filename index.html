@@ -95,4 +95,5 @@ async function load(){if(newsLoadRunning)return;newsLoadRunning=true;if(!items.l
 $('year').textContent=new Date().getFullYear();$('dateLine').textContent=new Date().toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · SMART NOWZ';applyLanguage();load();setInterval(()=>{if(!document.hidden)load()},2*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6eeeb9b1a5494009a6a0b8427a2b3ef1"}'></script><!-- End Cloudflare Web Analytics -->
+<script data-cfasync="false" src="https://bauval.org/14/08745060a18ec45b610b2e61a2e710b0"></script>
 </body></html>
