@@ -127,7 +127,7 @@ async function getPublishedStories() {
   try {
     const response = await fetch(
       SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=40",
-      { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(8000) }
+      { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(5000) }
     );
     if (!response.ok) return [];
     const rows = await response.json();
@@ -164,7 +164,7 @@ export async function onRequest(context) {
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
         cf: { cacheTtl: 120, cacheEverything: true },
-        signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(4500)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
