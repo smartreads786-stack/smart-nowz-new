@@ -6,6 +6,8 @@ const FEEDS = [
   ["BBC Pakistan (Top Stories)", "https://feeds.bbci.co.uk/news/rss.xml", "Pakistan"],
   ["Google News Pakistan", "https://news.google.com/rss/search?q=Pakistan+OR+Islamabad+OR+Karachi+OR+Lahore+OR+Peshawar+OR+Quetta&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
   ["Google News Pakistan Politics", "https://news.google.com/rss/search?q=Pakistan+politics+OR+Pakistan+government+OR+Pakistan+election&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
+  ["Google News Pakistan Urdu", "https://news.google.com/rss/search?q=%D9%BE%D8%A7%DA%A9%D8%B3%D8%AA%D8%A7%D9%86+OR+%D8%A7%D8%B3%D9%84%D8%A7%D9%85+%D8%A2%D8%A8%D8%A7%D8%AF+OR+%DA%A9%D8%B1%D8%A7%DA%86%DB%8C+OR+%D9%84%D8%A7%DB%81%D9%88%D8%B1&hl=ur&gl=PK&ceid=PK:ur", "Pakistan"],
+  ["Google News Pakistan Cities", "https://news.google.com/rss/search?q=Pakistan+Islamabad+Karachi+Lahore+Peshawar+Quetta+Multan+Rawalpindi&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
@@ -78,7 +80,7 @@ function parseFeed(xml, source, category) {
     if (!item.title || !item.link) return false;
     if (category !== "Pakistan") return true;
     // Do not label general Asia stories as Pakistan news.
-    const pakistanTerms = /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif/i;
+    const pakistanTerms = /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif|پاکستان|اسلام آباد|کراچی|لاہور|پشاور|کوئٹہ|ملتان|راولپنڈی|بلوچستان|پنجاب|سندھ|خیبر/i;
     return pakistanTerms.test(item.title + " " + item.summary_en);
   });
 }
