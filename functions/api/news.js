@@ -112,7 +112,7 @@ async function resolveArticleImage(link) {
 }
 
 async function addMissingArticleImages(stories) {
-  const candidates = stories.filter(story => !story.image && story.link).slice(0, 60);
+  const candidates = stories.filter(story => !story.image && story.link).slice(0, 16);
   let next = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (next < candidates.length) {
