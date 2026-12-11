@@ -7,6 +7,7 @@ const FEEDS = [
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
+  ["BBC Education", "https://feeds.bbci.co.uk/news/education/rss.xml", "Education"],
   ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"]
 ];
 
