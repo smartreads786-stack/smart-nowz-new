@@ -12,7 +12,13 @@ const FEEDS = [
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
   ["BBC Education", "https://feeds.bbci.co.uk/news/education/rss.xml", "Education"],
-  ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"]
+  ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"],
+  // Google News category feeds provide backups if a publisher RSS host is slow or unavailable.
+  ["Google News World", "https://news.google.com/rss/search?q=world+news&hl=en&gl=US&ceid=US:en", "World"],
+  ["Google News Business", "https://news.google.com/rss/search?q=business+economy+markets&hl=en&gl=US&ceid=US:en", "Business"],
+  ["Google News Technology", "https://news.google.com/rss/search?q=technology+AI+science&hl=en&gl=US&ceid=US:en", "Technology"],
+  ["Google News Sports", "https://news.google.com/rss/search?q=sports+football+cricket&hl=en&gl=US&ceid=US:en", "Sports"],
+  ["Google News Education", "https://news.google.com/rss/search?q=education+schools+universities&hl=en&gl=US&ceid=US:en", "Education"]
 ];
 
 
@@ -169,7 +175,7 @@ export async function onRequest(context) {
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
         cf: { cacheTtl: 120, cacheEverything: true },
-        signal: AbortSignal.timeout(4500)
+        signal: AbortSignal.timeout(9000)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
