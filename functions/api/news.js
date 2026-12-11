@@ -1,12 +1,11 @@
 // SMART NOWZ — Cloudflare Pages live news endpoint.
 const FEEDS = [
-  ["Google News Pakistan", "https://news.google.com/rss/search?q=Pakistan+OR+Islamabad+OR+Karachi+OR+Lahore&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
-  ["Google News Sports", "https://news.google.com/rss/search?q=sports+OR+cricket+OR+football&hl=en-PK&gl=PK&ceid=PK:en", "Sports"],
+  // BBC Asia feed, filtered below so only Pakistan-related stories appear in Pakistan.
+  ["BBC Pakistan (Asia)", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "Pakistan"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
-  ["TechCrunch", "https://techcrunch.com/feed/", "Technology"],
-  ["Google News Technology", "https://news.google.com/rss/search?q=technology+OR+artificial+intelligence&hl=en-PK&gl=PK&ceid=PK:en", "Technology"]
+  ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"]
 ];
 
 const SUPABASE_URL = "https://vzccjdrryswxymayjcae.supabase.co";
@@ -72,7 +71,13 @@ function parseFeed(xml, source, category) {
       summary_en: description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 500),
       published_at: parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : ""
     };
-  }).filter(item => item.title && item.link);
+  }).filter(item => {
+    if (!item.title || !item.link) return false;
+    if (category !== "Pakistan") return true;
+    // Do not label general Asia stories as Pakistan news.
+    const pakistanTerms = /\\bpakistan\\b|\\bpakistani\\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif/i;
+    return pakistanTerms.test(item.title + " " + item.summary_en);
+  });
 }
 
 async function resolveArticleImage(link) {
