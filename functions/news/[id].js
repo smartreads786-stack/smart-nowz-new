@@ -43,16 +43,31 @@ export async function onRequest({ params }) {
     const image = safeUrl(story.image_url || "");
     const source = safeUrl(story.source_url || "");
     const canonical = SITE + "/news/" + encodeURIComponent(id);
-    const date = story.published_at || story.created_at || new Date().toISOString();
+    const rawDate = story.published_at || story.created_at || "";
+    const parsedDate = rawDate ? new Date(rawDate) : null;
+    const datePublished = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : "";
+    const displayDate = datePublished
+      ? new Intl.DateTimeFormat("en-PK", { dateStyle: "long", timeZone: "UTC" }).format(new Date(datePublished))
+      : "";
+    const publisher = {
+      "@type": "NewsMediaOrganization",
+      "@id": SITE + "/#organization",
+      name: "SMART NOWZ",
+      url: SITE,
+      logo: { "@type": "ImageObject", url: SITE + "/smart-nowz-logo.svg" }
+    };
     const schema = {
       "@context": "https://schema.org",
       "@type": "NewsArticle",
       headline: title,
-      datePublished: date,
-      dateModified: date,
+      description,
       inLanguage: "en",
-      mainEntityOfPage: canonical,
-      publisher: { "@type": "Organization", name: "SMART NOWZ", url: SITE },
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+      author: { "@type": "Organization", name: "SMART NOWZ", url: SITE },
+      publisher,
+      isAccessibleForFree: true,
+      ...(datePublished ? { datePublished } : {}),
+      ...(story.category ? { articleSection: story.category } : {}),
       ...(image ? { image: [image] } : {})
     };
     const html = `<!doctype html>
@@ -65,7 +80,7 @@ export async function onRequest({ params }) {
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="SMART NOWZ">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${canonical}">${image ? '<meta property="og:image" content="' + esc(image) + '">' : ""}
+<meta property="og:url" content="${canonical}">${datePublished ? '<meta property="article:published_time" content="' + esc(datePublished) + '">' : ""}${image ? '<meta property="og:image" content="' + esc(image) + '"><meta property="og:image:alt" content="' + esc(title) + '">' : ""}
 <meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>
 <style>
@@ -87,7 +102,7 @@ hr{border:0;border-top:1px solid #e5ebf1;margin:24px 0}
 <body>
 <header><a href="/">SMART NOWZ</a> — Latest news from Pakistan and around the world</header>
 <main>
-<div class="meta">${esc(story.category || "Latest News")} · SMART NOWZ</div>
+<div class="meta">${esc(story.category || "Latest News")} · SMART NOWZ${displayDate ? ' · <time datetime="' + esc(datePublished) + '">' + esc(displayDate) + '</time>' : ""}</div>
 <h1>${esc(titleEn)}</h1>
 ${image ? '<img src="' + esc(image) + '" alt="' + esc(titleEn) + '">' : ""}
 ${story.summary_en ? '<p class="summary">' + esc(story.summary_en) + '</p>' : ""}
