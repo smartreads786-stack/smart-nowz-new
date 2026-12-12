@@ -3,6 +3,7 @@ export async function onRequest({ request }) {
   const origin = new URL(request.url).origin;
   const body = `User-agent: *
 Allow: /
+Allow: /api/news
 Disallow: /admin.html
 Disallow: /api/
 
