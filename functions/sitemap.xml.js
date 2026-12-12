@@ -7,11 +7,11 @@ function xmlEscape(value) {
 export async function onRequest({ request, env = {} }) {
   const origin = new URL(request.url).origin;
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [`<url><loc>${xmlEscape(origin + "/")}</loc><lastmod>${today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>`];
+  const urls = [\`<url><loc>\${xmlEscape(origin + "/")}</loc><lastmod>\${today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>\`];
 
   // Use the same Cloudflare environment credentials as /api/news.
   // This keeps the sitemap connected to the exact published-news database.
-  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/+$/, "");
+  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\/+$/, "");
   const supabaseKey = String(env.SUPABASE_KEY || "");
 
   if (supabaseUrl && supabaseKey) {
@@ -28,7 +28,7 @@ export async function onRequest({ request, env = {} }) {
           const loc = origin + "/news/" + encodeURIComponent(story.id);
           const parsed = story.published_at ? new Date(story.published_at) : null;
           const lastmod = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : today;
-          urls.push(`<url><loc>${xmlEscape(loc)}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
+          urls.push(\`<url><loc>\${xmlEscape(loc)}</loc><lastmod>\${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\`);
         }
       }
     } catch (_) {
@@ -36,7 +36,7 @@ export async function onRequest({ request, env = {} }) {
     }
   }
 
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${urls.map(url => "  " + url).join("\\n")}\\n</urlset>`;
+  const body = \`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\${urls.map(url => "  " + url).join("\n")}\n</urlset>\`;
   return new Response(body, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
