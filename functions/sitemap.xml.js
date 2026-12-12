@@ -10,6 +10,7 @@ export async function onRequest({ request }) {
   const origin = new URL(request.url).origin;
   const today = new Date().toISOString().slice(0, 10);
   const urls = new Map();
+  let diagnostic = "Supabase request not completed";
   urls.set(origin + "/", "<url><loc>" + xmlEscape(origin + "/") + "</loc><lastmod>" + today + "</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>");
 
   try {
@@ -20,8 +21,10 @@ export async function onRequest({ request }) {
       headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
       signal: AbortSignal.timeout(8000)
     });
+    diagnostic = "Supabase HTTP " + response.status;
     if (response.ok) {
       const stories = await response.json();
+      diagnostic += "; rows " + (Array.isArray(stories) ? stories.length : "invalid response");
       for (const story of stories) {
         if (story.id === null || story.id === undefined || story.id === "") continue;
         const loc = origin + "/news/" + encodeURIComponent(story.id);
@@ -30,18 +33,20 @@ export async function onRequest({ request }) {
         urls.set(loc, "<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + lastmod + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>");
       }
     }
-  } catch (_) {
+  } catch (error) {
+    diagnostic = "Supabase request error: " + String(error && error.name || "unknown").replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 50);
     // Keep the homepage available if Supabase is temporarily unavailable.
   }
 
   const body = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
     "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
+    "  <!-- " + xmlEscape(diagnostic) + " -->\n" +
     Array.from(urls.values()).map(url => "  " + url).join("\n") +
     "\n</urlset>";
   return new Response(body, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=60, s-maxage=120, stale-while-revalidate=300",
+      "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff"
     }
   });
