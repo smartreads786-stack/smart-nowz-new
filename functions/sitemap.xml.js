@@ -16,7 +16,7 @@ export async function onRequest({ request }) {
   try {
     // Query the same published-news table and credentials used by /news/:id.
     // This avoids depending on optional Cloudflare environment variables in /api/news.
-    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=1000";
+    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,status,title_en,published_at&order=published_at.desc&limit=1000";
     const response = await fetch(endpoint, {
       headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
       signal: AbortSignal.timeout(8000)
@@ -24,8 +24,16 @@ export async function onRequest({ request }) {
     diagnostic = "Supabase HTTP " + response.status;
     if (response.ok) {
       const stories = await response.json();
-      diagnostic += "; rows " + (Array.isArray(stories) ? stories.length : "invalid response");
+      const statusCounts = {};
+      let titledRows = 0;
       for (const story of stories) {
+        const status = String(story.status || "(blank)").toLowerCase();
+        statusCounts[status] = (statusCounts[status] || 0) + 1;
+        if (story.title_en) titledRows++;
+      }
+      diagnostic += "; rows " + (Array.isArray(stories) ? stories.length : "invalid response") + "; titled " + titledRows + "; statuses " + JSON.stringify(statusCounts);
+      for (const story of stories) {
+        if (String(story.status || "").toLowerCase() !== "published" || !story.title_en) continue;
         if (story.id === null || story.id === undefined || story.id === "") continue;
         const loc = origin + "/news/" + encodeURIComponent(story.id);
         const parsed = story.published_at ? new Date(story.published_at) : null;
