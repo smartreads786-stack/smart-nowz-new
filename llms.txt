@@ -1,0 +1,11 @@
+# SMART NOWZ
+
+> SMART NOWZ is a news website that brings together news updates and links readers to the original publishers for full coverage.
+
+Base URL: https://smart-nowz-new.pages.dev/
+
+## Website resources
+- [SMART NOWZ homepage](https://smart-nowz-new.pages.dev/): Latest news and site entry point.
+- [News API](https://smart-nowz-new.pages.dev/api/news): News feed data served by the website.
+- [XML sitemap](https://smart-nowz-new.pages.dev/sitemap.xml): Public URLs available for search crawlers.
+- [Robots.txt](https://smart-nowz-new.pages.dev/robots.txt): Crawler access guidance.
