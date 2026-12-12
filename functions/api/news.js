@@ -175,7 +175,7 @@ export async function onRequest(context) {
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
         cf: { cacheTtl: 120, cacheEverything: true },
-        signal: AbortSignal.timeout(9000)
+        signal: AbortSignal.timeout(4000)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
@@ -254,7 +254,7 @@ export async function onRequest(context) {
     feedDiagnostics
   }, {
     headers: {
-      "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120",
+      "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
       "X-Content-Type-Options": "nosniff"
     }
   });
