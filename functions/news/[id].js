@@ -26,7 +26,7 @@ function page(title, message, status = 404) {
 
 export async function onRequest({ params }) {
   const id = String(params.id || "");
-  if (!/^\d+$/.test(id)) return page("خبر دستیاب نہیں", "یہ خبر دستیاب نہیں۔");
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return page("خبر دستیاب نہیں", "یہ خبر دستیاب نہیں۔");
   try {
     const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at,created_at&status=eq.published&title_en=not.is.null&id=eq." + encodeURIComponent(id) + "&limit=1";
     const response = await fetch(endpoint, {
