@@ -12,6 +12,10 @@ export async function onRequest({ request }) {
   const urls = new Map();
   let diagnostic = "Supabase request not completed";
   urls.set(origin + "/", "<url><loc>" + xmlEscape(origin + "/") + "</loc><lastmod>" + today + "</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>");
+  for (const path of ["/about.html", "/contact.html", "/privacy.html"]) {
+    const loc = origin + path;
+    urls.set(loc, "<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + today + "</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>");
+  }
 
   try {
     // Query the same published-news table and credentials used by /news/:id.
