@@ -132,8 +132,8 @@ async function addMissingArticleImages(stories) {
 }
 
 async function getPublishedStories(env) {
-  const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\/+$/, "");
-  const supabaseKey = String(env.SUPABASE_KEY || "");
+  const supabaseUrl = String(env.SUPABASE_URL || "https://vzccjdrryswxymayjcae.supabase.co").replace(/\/+$/, "");
+  const supabaseKey = String(env.SUPABASE_KEY || "sb_publishable_OPx6ZMALQOMr1ST9804-xw_olZbyjDB");
   if (!supabaseUrl || !supabaseKey) return [];
   try {
     const response = await fetch(
