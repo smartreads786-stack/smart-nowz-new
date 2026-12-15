@@ -175,7 +175,7 @@ export async function onRequest(context) {
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
         cf: { cacheTtl: 120, cacheEverything: true },
-        signal: AbortSignal.timeout(4000)
+        signal: AbortSignal.timeout(10000)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
