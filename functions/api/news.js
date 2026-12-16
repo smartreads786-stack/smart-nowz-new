@@ -198,7 +198,19 @@ export async function onRequest(context) {
     error: result.status === "rejected" ? String(result.reason && result.reason.message || result.reason).slice(0, 180) : ""
   }));
 
-  const combined = [...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])];
+  const editorialStories = [{
+    id: "smart-nowz-pak-wi-1st-odi-2026-12-15",
+    title: "Pakistan Women Beat West Indies by Five Wickets in First ODI",
+    title_en: "Pakistan Women Beat West Indies by Five Wickets in First ODI",
+    link: "https://m.cricbuzz.com/live-cricket-scorecard/179444/wiw-vs-pakw-1st-odi-pakistan-women-tour-of-west-indies-2026",
+    image: "",
+    source: "SMART NOWZ Sports Desk",
+    category: "Sports",
+    summary_en: "Pakistan Women began their ICC Women’s Championship ODI series in the West Indies with a five-wicket win at Windsor Park, Roseau. West Indies made 241 for 9, led by Shemaine Campbelle’s 71 and Chinelle Henry’s 43. Fatima Sana took 3 for 47. Pakistan chased the target in 45.1 overs, finishing on 244 for 5. Fatima Sana led the reply with an unbeaten 77 from 74 balls, while Najiha Alvi remained not out on 62. The victory gives Pakistan a 1–0 lead in the three-match series.",
+    content_en: "Pakistan Women opened their three-match ODI series against West Indies with a five-wicket victory at Windsor Park in Roseau. West Indies posted 241 for 9 in 50 overs, with Shemaine Campbelle scoring 71 and Chinelle Henry adding 43. Pakistan captain Fatima Sana claimed three wickets for 47 runs.\n\nPakistan reached 244 for 5 in 45.1 overs. Fatima Sana anchored the chase with an unbeaten 77 from 74 deliveries, and Najiha Alvi supported her with an unbeaten 62. Muneeba Ali also contributed 37.\n\nThe result puts Pakistan 1–0 ahead in the three-match ODI series, with the second match scheduled for 17 December. The series forms part of the ICC Women’s Championship 2025–29.",
+    published_at: "2026-12-15T18:00:00.000Z"
+  }];
+  const combined = [...editorialStories, ...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])];
   const seen = new Set();
   const uniqueItems = combined.filter(item => {
     const key = item.link || item.title.toLocaleLowerCase();
