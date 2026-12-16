@@ -24,7 +24,8 @@ function page(title, message, status = 404) {
   });
 }
 
-export async function onRequest({ params }) {
+export async function onRequest({ params, request }) {
+  const isUrdu = new URL(request.url).searchParams.get("lang") === "ur";
   const id = String(params.id || "");
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return page("خبر دستیاب نہیں", "یہ خبر دستیاب نہیں۔");
   try {
@@ -37,9 +38,12 @@ export async function onRequest({ params }) {
     const rows = await response.json();
     const story = rows[0];
     if (!story) return page("خبر دستیاب نہیں", "یہ خبر موجود نہیں یا شائع نہیں کی گئی۔");
-    const titleEn = story.title_en || "SMART NOWZ";
-    const title = titleEn;
-    const description = (story.summary_en || story.content_en || titleEn).slice(0, 300);
+    const titleEn = story.title_en || story.title_ur || "SMART NOWZ";
+    const titleUr = story.title_ur || titleEn;
+    const title = isUrdu ? titleUr : titleEn;
+    const summary = (isUrdu ? (story.summary_ur || story.summary_en) : (story.summary_en || story.summary_ur)) || "";
+    const content = (isUrdu ? (story.content_ur || story.content_en) : (story.content_en || story.content_ur)) || summary;
+    const description = (summary || content || title).slice(0, 300);
     const image = safeUrl(story.image_url || "");
     const source = safeUrl(story.source_url || "");
     const canonical = SITE + "/news/" + encodeURIComponent(id);
@@ -47,7 +51,7 @@ export async function onRequest({ params }) {
     const parsedDate = rawDate ? new Date(rawDate) : null;
     const datePublished = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : "";
     const displayDate = datePublished
-      ? new Intl.DateTimeFormat("en-PK", { dateStyle: "long", timeZone: "UTC" }).format(new Date(datePublished))
+      ? new Intl.DateTimeFormat(isUrdu ? "ur-PK" : "en-PK", { dateStyle: "long", timeZone: "UTC" }).format(new Date(datePublished))
       : "";
     const publisher = {
       "@type": "NewsMediaOrganization",
@@ -61,7 +65,7 @@ export async function onRequest({ params }) {
       "@type": "NewsArticle",
       headline: title,
       description,
-      inLanguage: "en",
+      inLanguage: isUrdu ? "ur" : "en",
       mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
       author: { "@type": "Organization", name: "SMART NOWZ", url: SITE },
       publisher,
@@ -71,7 +75,7 @@ export async function onRequest({ params }) {
       ...(image ? { image: [image] } : {})
     };
     const html = `<!doctype html>
-<html lang="en" dir="ltr">
+<html lang="${isUrdu ? "ur" : "en"}" dir="${isUrdu ? "rtl" : "ltr"}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | SMART NOWZ</title>
@@ -100,15 +104,15 @@ hr{border:0;border-top:1px solid #e5ebf1;margin:24px 0}
 </style>
 </head>
 <body>
-<header><a href="/">SMART NOWZ</a> — Latest news from Pakistan and around the world</header>
+<header><a href="/">SMART NOWZ</a> — ${isUrdu ? "پاکستان اور دنیا کی تازہ خبریں" : "Latest news from Pakistan and around the world"} <a style="float:right;color:#fff" href="${canonical}?lang=${isUrdu ? "en" : "ur"}">${isUrdu ? "English" : "اردو"}</a></header>
 <main>
 <div class="meta">${esc(story.category || "Latest News")} · SMART NOWZ${displayDate ? ' · <time datetime="' + esc(datePublished) + '">' + esc(displayDate) + '</time>' : ""}</div>
-<h1>${esc(titleEn)}</h1>
+<h1>${esc(title)}</h1>
 ${image ? '<img src="' + esc(image) + '" alt="' + esc(titleEn) + '">' : ""}
-${story.summary_en ? '<p class="summary">' + esc(story.summary_en) + '</p>' : ""}
-<section class="story">${paragraphs(story.content_en || story.summary_en || "Open the original publisher link for the full report.")}</section>
-<div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Read the full story on the original website</a>' : ""}
-<a class="home" href="/">More news</a></div>
+${summary ? '<p class="summary">' + esc(summary) + '</p>' : ""}
+<section class="story">${paragraphs(content || "Open the original publisher link for the full report.")}</section>
+<div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">${isUrdu ? "اصل ویب سائٹ پر مکمل خبر پڑھیں" : "Read the full story on the original website"}</a>' : ""}
+<a class="home" href="/">${isUrdu ? "مزید خبریں" : "More news"}</a></div>
 </main>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"6eeeb9b1a5494009a6a0b8427a2b3ef1"}'></script>
 </body></html>`;
