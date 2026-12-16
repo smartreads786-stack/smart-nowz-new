@@ -111,7 +111,7 @@ hr{border:0;border-top:1px solid #e5ebf1;margin:24px 0}
 ${image ? '<img src="' + esc(image) + '" alt="' + esc(titleEn) + '">' : ""}
 ${summary ? '<p class="summary">' + esc(summary) + '</p>' : ""}
 <section class="story">${paragraphs(content || "Open the original publisher link for the full report.")}</section>
-<div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">${isUrdu ? "اصل ویب سائٹ پر مکمل خبر پڑھیں" : "Read the full story on the original website"}</a>' : ""}
+<div class="actions">${source ? '<a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">' + (isUrdu ? "اصل ویب سائٹ پر مکمل خبر پڑھیں" : "Read the full story on the original website") + '</a>' : ""}
 <a class="home" href="/">${isUrdu ? "مزید خبریں" : "More news"}</a></div>
 </main>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"6eeeb9b1a5494009a6a0b8427a2b3ef1"}'></script>
