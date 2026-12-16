@@ -102,7 +102,7 @@ const words={en:{tag:'Your daily source for trusted news',breaking:'BREAKING',la
 const aliases={pakistan:['pakistan','پاکستان'],world:['world','international','دنیا'],business:['business','finance','economy','markets','کاروبار'],technology:['technology','tech','artificial intelligence','science','ٹیکنالوجی'],sports:['sports','cricket','football','کھیل'],education:['education','school','university','تعلیم']};
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(u){try{const x=new URL(u);return x.protocol==='https:'?x.href:'#'}catch{return '#'}}
-function titleOf(x){const preferred=lang==='ur'?(x.title_ur||x.title_en):(x.title_en||x.title_ur);return preferred||(x.title&&!/[\u0600-\u06FF]/.test(x.title)?x.title:'')||'Latest news update'}
+function titleOf(x){const preferred=lang==='ur'?(x.title_ur||x.title_en):(x.title_en||x.title_ur);return preferred||x.title||'Latest news update'}
 function summaryOf(x){return lang==='ur'?(x.summary_ur||x.summary_en||''):(x.summary_en||x.summary_ur||'')}
 function contentOf(x){return lang==='ur'?(x.content_ur||x.summary_ur||x.content_en||x.summary_en||''):(x.content_en||x.summary_en||x.content_ur||x.summary_ur||'')}
 function imageOf(x){return safeUrl(x.image)||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600"><rect width="900" height="600" fill="#eef0f3"/><path d="M0 470L250 250l150 130 140-180 360 270v130H0z" fill="#d9dde4"/><text x="450" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" fill="#737b88">SMART NOWZ</text></svg>')}
