@@ -77,6 +77,19 @@ footer{margin-top:35px}
 @media(max-width:420px){.hero-main{height:255px}.hero-copy h1{font-size:21px}.featuregrid{grid-template-columns:1fr}.minilist{display:grid;grid-template-columns:1fr 1fr}.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .brand-logo{display:block;width:230px;height:auto;max-height:77px;object-fit:contain}.brand{margin:0 auto 5px}
+
+.engage-actions{display:flex;gap:12px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #eee}
+.engage-btn{border:0;background:#f7f7f8;color:#444;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;border-radius:4px}
+.engage-btn:hover{color:var(--red);background:#fff0f2}
+.engage-panel{border-top:1px solid #eee;margin-top:18px;padding-top:14px}
+.engage-panel h3{font-size:16px;margin:0 0 10px}
+.engage-panel textarea,.engage-panel input{width:100%;padding:10px;border:1px solid #ddd;border-radius:5px;font:inherit;margin:5px 0}
+.engage-panel textarea{min-height:78px;resize:vertical}
+.engage-panel .send-comment{background:var(--red);color:#fff;border:0;padding:10px 15px;border-radius:4px;font-weight:700;cursor:pointer}
+.engage-list{margin-top:12px}
+.engage-comment{border-bottom:1px solid #eee;padding:9px 0}
+.engage-comment b{font-size:12px}.engage-comment p{margin:4px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.engage-status{font-size:12px;color:#626875;margin:7px 0}
 </style></head>
 <body>
 <div class="topline"><div class="toplinein"><div class="social"><a href="#" aria-label="Telegram">✈</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="X">𝕏</a><a href="#" aria-label="YouTube">▶</a></div><span id="dateLine">SMART NOWZ · Latest headlines</span></div></div>
@@ -113,7 +126,7 @@ l.parentNode.insertBefore(s, l);
 
 </main>
 <footer><div class="footgrid"><div><h3>About SMART NOWZ</h3><p>SMART NOWZ brings together the latest English headlines from Pakistan and around the world, with links to original publishers.</p><p>Follow the source link to read the complete report.</p><div class="footlinks"><a href="/about.html">About Us</a><a href="/contact.html">Contact Us</a></div></div><div><h3>Categories</h3><div class="footlinks"><a href="#pakistan">Pakistan</a><a href="#world">World</a><a href="#business">Business</a><a href="#technology">Technology</a><a href="#sports">Sports</a></div></div><div><h3>Quick Links</h3><div class="footlinks"><a href="/">Home</a><a href="/admin.html">Admin Login</a><a href="#all">Latest News</a><a href="/privacy.html">Privacy Policy</a></div></div><div><h3>Stay Informed</h3><p>Visit SMART NOWZ for updated headlines and trusted original news sources.</p><a href="#all" class="readbtn">Explore Latest News</a></div></div><div class="copyright">© <span id="year"></span> SMART NOWZ. All rights reserved.</div></footer>
-<div class="detail" id="storyDetail" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detailbox"><div class="meta" id="detailMeta"></div><h2 id="detailTitle"></h2><p id="detailSummary"></p><button class="readbtn" id="detailRead" type="button">اصل ویب سائٹ پر مکمل خبر پڑھیں</button><button class="closebtn" id="detailClose" type="button">Close</button></div></div>
+<div class="detail" id="storyDetail" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detailbox"><div class="meta" id="detailMeta"></div><h2 id="detailTitle"></h2><p id="detailSummary"></p><button class="readbtn" id="detailRead" type="button">اصل ویب سائٹ پر مکمل خبر پڑھیں</button><button class="closebtn" id="detailClose" type="button">Close</button><section class="engage-panel" id="engagePanel"><h3>Readers’ reactions</h3><button class="engage-btn" id="detailLike" type="button">👍 Like</button> <span class="engage-status" id="likeCount">Loading likes…</span><h3 style="margin-top:15px">Comments</h3><form id="commentForm"><input id="commentName" maxlength="40" placeholder="Your name" required><textarea id="commentMessage" maxlength="1000" placeholder="Write your comment…" required></textarea><button class="send-comment" type="submit">Post comment</button></form><div class="engage-status" id="commentStatus">Be respectful. Comments are public.</div><div class="engage-list" id="commentList"></div></section></div></div>
 <script>
 let lang='en',items=[],selectedCategory='all',searchTerm='',heroItems=[],heroIndex=0;
 const $=id=>document.getElementById(id);
@@ -125,12 +138,59 @@ function titleOf(x){return x.title_en||(x.source==='SMART NOWZ'?x.title_en:'')||
 function imageOf(x){return safeUrl(x.image)==='#'?'https://picsum.photos/seed/'+encodeURIComponent(titleOf(x).slice(0,80))+'/900/600':safeUrl(x.image)}
 function storyUrl(x){return x.source==='SMART NOWZ'&&x.id?'/news/'+encodeURIComponent(x.id):safeUrl(x.link)}
 function filtered(){let a=items.filter(x=>titleOf(x));if(selectedCategory!=='all'){const terms=aliases[selectedCategory]||[selectedCategory];a=a.filter(x=>{const c=String(x.category||'').toLowerCase();if(terms.some(t=>c.includes(t)))return true;if(selectedCategory==='pakistan'){const storyText=[titleOf(x),x.summary_en,x.summary_ur,x.content_en,x.content_ur].join(' ').toLowerCase();return /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|multan|faisalabad|rawalpindi|sialkot|gujranwala|hyderabad|bahawalpur|gilgit|muzaffarabad|balochistan|punjab|sindh|khyber|azad kashmir|imran khan|shehbaz sharif|asif ali zardari|bilawal bhutto|maryam nawaz|پاکستان|اسلام آباد|کراچی|لاہور|پشاور|کوئٹہ|ملتان|راولپنڈی|بلوچستان|پنجاب|سندھ|خیبر/i.test(storyText)}return false})}if(searchTerm){const q=searchTerm.toLowerCase();a=a.filter(x=>[titleOf(x),x.summary_en,x.content_en,x.source,x.category].join(' ').toLowerCase().includes(q))}return a}
-function openStory(x){if(!x)return;$('detailMeta').textContent=(x.source||'SMART NOWZ')+' · '+(x.category||'News');$('detailTitle').textContent=titleOf(x);$('detailSummary').textContent=x.content_en||x.summary_en||'Open the original publisher website to read the complete report.';const u=storyUrl(x);$('detailRead').style.display=u==='#'?'none':'inline-block';$('detailRead').onclick=()=>{if(u!=='#')window.open(u,'_blank','noopener,noreferrer')};$('storyDetail').classList.add('open')}
-function card(x,cls='news-card'){const u=storyUrl(x);return '<article class="'+cls+'" tabindex="0" data-id="'+esc(x.id||'')+'"><img width="900" height="600" loading="lazy" decoding="async" fetchpriority="low" src="'+imageOf(x)+'" alt="" onerror="this.style.display=\'none\'"><div class="'+(cls==='news-card'?'body':'featurebody')+'"><div class="meta">'+esc(x.category||'News')+' · '+esc(x.source||'')+'</div><h3>'+esc(titleOf(x))+'</h3>'+(x.summary_en?'<p>'+esc(x.summary_en).slice(0,150)+'</p>':'')+(cls==='news-card'&&u!=='#'?'<a href="'+u+'" aria-label="Read full story: '+esc(titleOf(x))+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Read full story →</a>':'')+'</div></article>'}
+
+const ENGAGEMENT_URL='https://vzccjdrryswxymayjcae.supabase.co/rest/v1/story_engagement';
+const ENGAGEMENT_KEY='sb_publishable_OPx6ZMALQOMr1ST9804-xw_olZbyjDB';
+function storyKey(x){return String(x&&x.id?x.id:(x&&x.link?x.link:x&&x.title?x.title:'')).slice(0,1000)}
+function visitorKey(){try{let v=localStorage.getItem('smartnowz_visitor');if(!v){v=crypto.randomUUID();localStorage.setItem('smartnowz_visitor',v)}return v}catch(e){return 'guest-'+Math.random().toString(36).slice(2)+Date.now()}}
+const visitorId=visitorKey();
+async function engagementFetch(url,options={}){const r=await fetch(ENGAGEMENT_URL+url,{...options,headers:{apikey:ENGAGEMENT_KEY,'Content-Type':'application/json',...(options.headers||{})}});if(!r.ok)throw new Error('Could not save or load reactions.');return r}
+async function loadEngagement(x){
+ const key=storyKey(x);$('engagePanel').dataset.storyKey=key;$('likeCount').textContent='Loading…';$('commentList').textContent='Loading comments…';
+ $('detailLike').onclick=()=>addLike(key);
+ try{
+  const q='?select=id&story_key=eq.'+encodeURIComponent(key)+'&kind=eq.like';
+  const c=await engagementFetch(q);const likes=await c.json();$('likeCount').textContent=likes.length+' likes';
+ }catch(e){$('likeCount').textContent='Likes unavailable';}
+ try{
+  const q='?select=display_name,message,created_at&story_key=eq.'+encodeURIComponent(key)+'&kind=eq.comment&order=created_at.desc&limit=30';
+  const r=await engagementFetch(q);const comments=await r.json();const host=$('commentList');host.innerHTML='';
+  if(!comments.length){host.textContent='No comments yet. Be the first to comment.';return}
+  comments.forEach(c=>{const item=document.createElement('div');item.className='engage-comment';const name=document.createElement('b');name.textContent=c.display_name||'Reader';const body=document.createElement('p');body.textContent=c.message||'';item.append(name,body);host.append(item)});
+ }catch(e){$('commentList').textContent='Comments could not be loaded right now.';}
+}
+async function addLike(key){
+ $('detailLike').disabled=true;
+ try{await engagementFetch('',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({story_key:key,visitor_id:visitorId,kind:'like'})});$('detailLike').textContent='👍 Liked';}
+ catch(e){$('detailLike').textContent='👍 Like';$('commentStatus').textContent='You may already have liked this story, or the service is not set up yet.';}
+ finally{$('detailLike').disabled=false;loadEngagement({id:key})}
+}
+document.addEventListener('click',async e=>{
+ const like=e.target.closest('.like-story-btn');
+ const comment=e.target.closest('.comment-story-btn');
+ if(!like&&!comment)return;
+ e.preventDefault();e.stopPropagation();
+ const article=e.target.closest('article[data-story-index]');const host=article&&article.parentElement;const x=host&&host.__stories?host.__stories[Number(article.dataset.storyIndex)]:null;if(!x)return;
+ if(comment){openStory(x);$('commentName').focus();return}
+ const key=storyKey(x);like.disabled=true;
+ try{await engagementFetch('',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({story_key:key,visitor_id:visitorId,kind:'like'})});like.textContent='👍 Liked';}
+ catch(err){like.textContent='👍 Like';}
+ finally{like.disabled=false}
+});
+$('commentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const key=$('engagePanel').dataset.storyKey;const name=$('commentName').value.trim();const message=$('commentMessage').value.trim();if(!key||name.length<2||message.length<3)return;
+ const submit=$('commentForm').querySelector('button');submit.disabled=true;$('commentStatus').textContent='Posting…';
+ try{await engagementFetch('',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({story_key:key,visitor_id:visitorId,kind:'comment',display_name:name,message})});$('commentMessage').value='';$('commentStatus').textContent='Your comment has been posted.';const story={id:key};await loadEngagement(story);}
+ catch(err){$('commentStatus').textContent='Could not post. Please try again later.';}
+ finally{submit.disabled=false}
+});
+
+function openStory(x){if(!x)return;loadEngagement(x);$('detailMeta').textContent=(x.source||'SMART NOWZ')+' · '+(x.category||'News');$('detailTitle').textContent=titleOf(x);$('detailSummary').textContent=x.content_en||x.summary_en||'Open the original publisher website to read the complete report.';const u=storyUrl(x);$('detailRead').style.display=u==='#'?'none':'inline-block';$('detailRead').onclick=()=>{if(u!=='#')window.open(u,'_blank','noopener,noreferrer')};$('storyDetail').classList.add('open')}
+function card(x,cls='news-card'){const u=storyUrl(x);return '<article class="'+cls+'" tabindex="0" data-id="'+esc(x.id||'')+'"><img width="900" height="600" loading="lazy" decoding="async" fetchpriority="low" src="'+imageOf(x)+'" alt="" onerror="this.style.display=\'none\'"><div class="'+(cls==='news-card'?'body':'featurebody')+'"><div class="meta">'+esc(x.category||'News')+' · '+esc(x.source||'')+'</div><h3>'+esc(titleOf(x))+'</h3>'+(x.summary_en?'<p>'+esc(x.summary_en).slice(0,150)+'</p>':'')+(cls==='news-card'&&u!=='#'?'<a href="'+u+'" aria-label="Read full story: '+esc(titleOf(x))+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Read full story →</a>':'')+'<div class="engage-actions"><button type="button" class="engage-btn like-story-btn">👍 Like</button><button type="button" class="engage-btn comment-story-btn">💬 Comment</button></div></div></article>'}
 function setHero(i){if(!heroItems.length)return;heroIndex=(i+heroItems.length)%heroItems.length;const x=heroItems[heroIndex];$('heroImage').fetchPriority='high';$('heroImage').decoding='async';$('heroImage').alt=titleOf(x);$('heroImage').src=imageOf(x);$('heroCategory').textContent=x.category||'TOP STORY';$('heroTitle').textContent=titleOf(x);$('heroSummary').textContent=x.summary_en||'The latest update from trusted news publishers.';$('heroRead').onclick=()=>openStory(x);$('heroDots').innerHTML=heroItems.slice(0,6).map((_,n)=>'<button class="'+(n===heroIndex?'active':'')+'" aria-label="Slide '+(n+1)+'" data-slide="'+n+'"></button>').join('');$('heroDots').querySelectorAll('button').forEach(b=>b.onclick=()=>setHero(Number(b.dataset.slide)));$('heroRail').innerHTML=heroItems.slice(0,5).map((s,n)=>'<div class="railitem '+(n===heroIndex?'active':'')+'" data-rail="'+n+'"><img width="160" height="110" loading="lazy" decoding="async" fetchpriority="low" src="'+imageOf(s)+'" alt=""><span>0'+(n+1)+'</span></div>').join('');$('heroRail').querySelectorAll('[data-rail]').forEach(b=>b.onclick=()=>setHero(Number(b.dataset.rail)))}
 function mini(x){return '<article class="mini" tabindex="0"><img width="68" height="72" loading="lazy" decoding="async" fetchpriority="low" src="'+imageOf(x)+'" alt=""><div><div class="meta">'+esc(x.category||'NEWS')+'</div><h3>'+esc(titleOf(x))+'</h3></div></article>'}
 function sideRow(x){return '<article class="side-row" tabindex="0"><img width="60" height="58" loading="lazy" decoding="async" fetchpriority="low" src="'+imageOf(x)+'" alt=""><h3>'+esc(titleOf(x))+'</h3></article>'}
-function bindCards(root,arr){const host=$(root);host.__stories=arr;host.querySelectorAll('article').forEach((el,i)=>{el.dataset.storyIndex=String(i)});if(host.dataset.delegated==='1')return;host.dataset.delegated='1';host.addEventListener('click',e=>{if(e.target.closest('a'))return;const el=e.target.closest('article[data-story-index]');if(!el)return;const x=host.__stories[Number(el.dataset.storyIndex)];if(x)openStory(x)});host.addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('article[data-story-index]');if(el)el.click()}})}
+function bindCards(root,arr){const host=$(root);host.__stories=arr;host.querySelectorAll('article').forEach((el,i)=>{el.dataset.storyIndex=String(i)});if(host.dataset.delegated==='1')return;host.dataset.delegated='1';host.addEventListener('click',e=>{if(e.target.closest('a')||e.target.closest('.engage-btn'))return;const el=e.target.closest('article[data-story-index]');if(!el)return;const x=host.__stories[Number(el.dataset.storyIndex)];if(x)openStory(x)});host.addEventListener('keydown',e=>{if(e.key==='Enter'){const el=e.target.closest('article[data-story-index]');if(el)el.click()}})}
 function draw(){const a=filtered(),w=words[lang];$('resultCount').textContent=(lang==='ur'?'نتائج: ':'Results: ')+a.length;$('breakingText').textContent=a.slice(0,5).map(titleOf).join('  •  ')||w.empty;
  if(!a.length){$('featureCard').innerHTML='<div class="empty">'+w.empty+'</div>';$('topMini').innerHTML='';$('newsGrid').innerHTML='<div class="empty">'+w.empty+'</div>';$('trendingList').innerHTML='';$('recentList').innerHTML='';heroItems=[];$('heroImage').removeAttribute('src');$('heroCategory').textContent='SMART NOWZ';$('heroTitle').textContent=w.empty;$('heroSummary').textContent='';$('heroRail').innerHTML='';$('heroDots').innerHTML='';$('sideHero').innerHTML='<h3>'+w.empty+'</h3>';return}
  heroItems=a.slice(0,6);setHero(0);
