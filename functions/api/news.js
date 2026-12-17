@@ -2,8 +2,8 @@
 const FEEDS = [
   // Keep the homepage fast: use the main publisher feeds plus a small number
   // of reliable category backups instead of waiting on many overlapping feeds.
-  ["BBC Pakistan (Asia)", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "Pakistan"],
-  ["BBC Pakistan (Top Stories)", "https://feeds.bbci.co.uk/news/rss.xml", "Pakistan"],
+  ["BBC Asia", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "World"],
+  ["BBC Top Stories", "https://feeds.bbci.co.uk/news/rss.xml", "World"],
   ["Google News Pakistan", "https://news.google.com/rss/search?q=Pakistan+OR+Islamabad+OR+Karachi+OR+Lahore+OR+Peshawar+OR+Quetta&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
   ["Dawn Pakistan", "https://www.dawn.com/feeds/pakistan/", "Pakistan"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
@@ -216,7 +216,6 @@ export async function onRequest(context) {
     summary_en: "The Rs200 prize bond draw No. 108 was held in Peshawar on 15 December 2026. Bond number 408692 won the first prize of Rs750,000. The five second-prize numbers are 549957, 597624, 184071, 613715 and 507394, each worth Rs250,000. A total of 2,394 third-prize bonds will receive Rs1,250 each. Bondholders should verify the complete list with National Savings before making a claim.",
     published_at: "2026-12-17T13:30:00.000Z"
   }, {
-    id: "smart-nowz-pak-wi-1st-odi-2026-12-15",
     title: "Pakistan Women Beat West Indies by Five Wickets in First ODI",
     title_en: "Pakistan Women Beat West Indies by Five Wickets in First ODI",
     link: "https://m.cricbuzz.com/live-cricket-scorecard/179444/wiw-vs-pakw-1st-odi-pakistan-women-tour-of-west-indies-2026",
