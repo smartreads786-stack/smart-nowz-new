@@ -4,6 +4,7 @@ export async function onRequest({ request }) {
   const body = `User-agent: *
 Allow: /
 Allow: /api/news
+Disallow: /admin.html
 Disallow: /api/
 
 Sitemap: ${origin}/sitemap.xml
