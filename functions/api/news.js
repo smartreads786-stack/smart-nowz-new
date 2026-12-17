@@ -1,26 +1,17 @@
 // SMART NOWZ — Cloudflare Pages live news endpoint.
 const FEEDS = [
-  // BBC Asia is filtered for Pakistan-related headlines; the main BBC feed
-  // provides a reliable fallback source for Pakistan and other sections.
+  // Keep the homepage fast: use the main publisher feeds plus a small number
+  // of reliable category backups instead of waiting on many overlapping feeds.
   ["BBC Pakistan (Asia)", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "Pakistan"],
   ["BBC Pakistan (Top Stories)", "https://feeds.bbci.co.uk/news/rss.xml", "Pakistan"],
   ["Google News Pakistan", "https://news.google.com/rss/search?q=Pakistan+OR+Islamabad+OR+Karachi+OR+Lahore+OR+Peshawar+OR+Quetta&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
-  ["Google News Pakistan Politics", "https://news.google.com/rss/search?q=Pakistan+politics+OR+Pakistan+government+OR+Pakistan+election&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
-  ["Google News Pakistan Cities", "https://news.google.com/rss/search?q=Pakistan+Islamabad+Karachi+Lahore+Peshawar+Quetta+Multan+Rawalpindi&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
   ["Dawn Pakistan", "https://www.dawn.com/feeds/pakistan/", "Pakistan"],
-  ["The Express Tribune Pakistan", "https://tribune.com.pk/feed/home", "Pakistan"],
-  ["The Nation Pakistan", "https://nation.com.pk/rss/top-stories", "Pakistan"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
   ["BBC Education", "https://feeds.bbci.co.uk/news/education/rss.xml", "Education"],
   ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"],
-  // Google News category feeds provide backups if a publisher RSS host is slow or unavailable.
-  ["Google News World", "https://news.google.com/rss/search?q=world+news&hl=en&gl=US&ceid=US:en", "World"],
-  ["Google News Business", "https://news.google.com/rss/search?q=business+economy+markets&hl=en&gl=US&ceid=US:en", "Business"],
-  ["Google News Technology", "https://news.google.com/rss/search?q=technology+AI+science&hl=en&gl=US&ceid=US:en", "Technology"],
-  ["Google News Sports", "https://news.google.com/rss/search?q=sports+football+cricket&hl=en&gl=US&ceid=US:en", "Sports"],
-  ["Google News Education", "https://news.google.com/rss/search?q=education+schools+universities&hl=en&gl=US&ceid=US:en", "Education"]
+  ["Google News World", "https://news.google.com/rss/search?q=world+news&hl=en&gl=US&ceid=US:en", "World"]
 ];
 
 
@@ -178,8 +169,8 @@ export async function onRequest(context) {
           "User-Agent": "Mozilla/5.0 (compatible; SMART-NOWZ/1.0)",
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
-        cf: { cacheTtl: 120, cacheEverything: true },
-        signal: AbortSignal.timeout(4000)
+        cf: { cacheTtl: 300, cacheEverything: true },
+        signal: AbortSignal.timeout(3000)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
@@ -270,7 +261,7 @@ export async function onRequest(context) {
     feedDiagnostics
   }, {
     headers: {
-      "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=30, s-maxage=600, stale-while-revalidate=3600",
       "X-Content-Type-Options": "nosniff"
     }
   });
