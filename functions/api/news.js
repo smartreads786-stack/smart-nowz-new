@@ -189,6 +189,15 @@ export async function onRequest(context) {
   }));
 
   const editorialStories = [{
+    title: "Microsoft Clipchamp Limits Free Video Exports to 1080p, 4K Requires Paid Plan",
+    title_en: "Microsoft Clipchamp Limits Free Video Exports to 1080p, 4K Requires Paid Plan",
+    link: "https://www.windowslatest.com/2026/12/16/microsoft-used-to-make-great-free-apps-like-windows-movie-maker-but-now-windows-11s-clipchamp-wont-export-my-own-4k-iphone-video-unless-i-pay-for-microsoft-365/",
+    image: "",
+    source: "Windows Latest",
+    category: "Technology",
+    summary_en: "A Windows Latest test reports that Clipchamp's free Windows app exports edited videos up to 1080p, while 4K export requires an eligible Microsoft 365 subscription. The report also describes premium restrictions on some stock footage, sound effects and Brand Kit features. Free alternatives include DaVinci Resolve and Shotcut.",
+    published_at: "2026-12-17T15:45:00.000Z"
+  }, {
     id: "smart-nowz-pak-wi-1st-odi-2026-12-15",
     title: "Pakistan Women Beat West Indies by Five Wickets in First ODI",
     title_en: "Pakistan Women Beat West Indies by Five Wickets in First ODI",
