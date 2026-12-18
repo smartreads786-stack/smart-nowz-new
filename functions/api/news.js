@@ -25,7 +25,15 @@ function decodeXml(value = "") {
     .trim();
 }
 
-function cleanText(value = "") {\n  return decodeXml(String(value))\n    .replace(/<[^>]*>/g, " ")\n    .replace(/\\u00a0/g, " ")\n    .replace(/[\\t\\r\\n ]+/g, " ")\n    .trim();\n}\n\nfunction readTag(xml, name) {
+function cleanText(value = "") {
+  return decodeXml(String(value))
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/[\t\r\n ]+/g, " ")
+    .trim();
+}
+
+function readTag(xml, name) {
   const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + "\\s*>", "i"));
   return decodeXml(match ? match[1] : "");
 }
