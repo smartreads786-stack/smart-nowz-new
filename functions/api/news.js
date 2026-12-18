@@ -234,7 +234,8 @@ export async function onRequest(context) {
     content_en: "Pakistan Women opened their three-match ODI series against West Indies with a five-wicket victory at Windsor Park in Roseau. West Indies posted 241 for 9 in 50 overs, with Shemaine Campbelle scoring 71 and Chinelle Henry adding 43. Pakistan captain Fatima Sana claimed three wickets for 47 runs.\n\nPakistan reached 244 for 5 in 45.1 overs. Fatima Sana anchored the chase with an unbeaten 77 from 74 deliveries, and Najiha Alvi supported her with an unbeaten 62. Muneeba Ali also contributed 37.\n\nThe result puts Pakistan 1–0 ahead in the three-match ODI series, with the second match scheduled for 17 December. The series forms part of the ICC Women’s Championship 2025–29.",
     published_at: "2026-12-15T18:00:00.000Z"
   }];
-  const combined = [...editorialStories, ...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])]\n    .map(item => ({ ...item, summary_en: cleanText(item.summary_en), summary_ur: cleanText(item.summary_ur) }));
+  const combined = [...editorialStories, ...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])]
+    .map(item => ({ ...item, summary_en: cleanText(item.summary_en), summary_ur: cleanText(item.summary_ur) }));
   const seen = new Set();
   const uniqueItems = combined.filter(item => {
     const key = item.link || item.title.toLocaleLowerCase();
