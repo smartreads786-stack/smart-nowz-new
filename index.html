@@ -148,7 +148,7 @@ const aliases={pakistan:['pakistan','پاکستان'],world:['world','internatio
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(u){try{const x=new URL(u);return x.protocol==='https:'?x.href:'#'}catch{return '#'}}
 function titleOf(x){return x.title_en||(x.source==='SMART NOWZ'?x.title_en:'')|| (x.title&&!/[\u0600-\u06FF]/.test(x.title)?x.title:'')||'Latest news update'}
-function imageOf(x){return safeUrl(x.image)==='#'?'https://picsum.photos/seed/'+encodeURIComponent(titleOf(x).slice(0,80))+'/900/600':safeUrl(x.image)}
+function imageOf(x){return safeUrl(x.image)==='#'?'/news-placeholder.svg':safeUrl(x.image)}
 function storyUrl(x){return x.source==='SMART NOWZ'&&x.id?'/news/'+encodeURIComponent(x.id):safeUrl(x.link)}
 function filtered(){let a=items.filter(x=>titleOf(x));if(selectedCategory!=='all'){const terms=aliases[selectedCategory]||[selectedCategory];a=a.filter(x=>{const c=String(x.category||'').toLowerCase();if(terms.some(t=>c.includes(t)))return true;if(selectedCategory==='pakistan'){const storyText=[titleOf(x),x.summary_en,x.summary_ur,x.content_en,x.content_ur].join(' ').toLowerCase();return /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|multan|faisalabad|rawalpindi|sialkot|gujranwala|hyderabad|bahawalpur|gilgit|muzaffarabad|balochistan|punjab|sindh|khyber|azad kashmir|imran khan|shehbaz sharif|asif ali zardari|bilawal bhutto|maryam nawaz|پاکستان|اسلام آباد|کراچی|لاہور|پشاور|کوئٹہ|ملتان|راولپنڈی|بلوچستان|پنجاب|سندھ|خیبر/i.test(storyText)}return false})}if(searchTerm){const q=searchTerm.toLowerCase();a=a.filter(x=>[titleOf(x),x.summary_en,x.content_en,x.source,x.category].join(' ').toLowerCase().includes(q))}return a}
 
