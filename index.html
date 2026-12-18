@@ -90,6 +90,34 @@ footer{margin-top:35px}
 .engage-comment{border-bottom:1px solid #eee;padding:9px 0}
 .engage-comment b{font-size:12px}.engage-comment p{margin:4px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .engage-status{font-size:12px;color:#626875;margin:7px 0}
+
+/* Responsive tablet/mobile layout: keep news first and move side content below it. */
+@media (max-width: 900px){
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+  .layout>.maincol,.layout>.sidecol:first-of-type,.layout>.sidecol:last-of-type{
+    grid-column:1;grid-row:auto;min-width:0;width:100%
+  }
+  .layout>.sidecol:first-of-type{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px
+  }
+  .layout>.sidecol:first-of-type .ad-wrap{grid-column:1/-1;width:100%;max-width:100%;min-width:0}
+  .layout>.sidecol:last-of-type{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px
+  }
+  .native-ad,.ad-wrap{max-width:100%;min-width:0;overflow:hidden}
+  .native-ad iframe{max-width:100%!important}
+}
+@media (max-width: 600px){
+  .layout>.sidecol:first-of-type,.layout>.sidecol:last-of-type{display:block}
+  .layout>.sidecol:first-of-type .sidebox,.layout>.sidecol:last-of-type .sidebox{margin-bottom:16px}
+  .hero-main{max-width:100%}
+  .hero-copy{max-width:90%}
+  .featuregrid{grid-template-columns:minmax(0,1fr)}
+  .minilist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .featurecard img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .native-ad{min-height:120px;padding:8px}
+}
 </style></head>
 <body>
 <div class="topline"><div class="toplinein"><div class="social"><a href="#" aria-label="Telegram">✈</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="X">𝕏</a><a href="#" aria-label="YouTube">▶</a></div><span id="dateLine">SMART NOWZ · Latest headlines</span></div></div>
