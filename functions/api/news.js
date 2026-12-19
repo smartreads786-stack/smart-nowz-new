@@ -149,8 +149,8 @@ async function getPublishedStories(env) {
       const title = String(row.title_en || "").trim();
       const summary = String(row.summary_en || "").trim();
       const content = String(row.content_en || "").trim();
-      const words = content.split(/\\s+/).filter(Boolean).length;
-      return !/^smart nowz\\b/i.test(title) && summary.length >= 60 && content.length >= 500 && words >= 80;
+      const words = content.split(/\s+/).filter(Boolean).length;
+      return !/^smart nowz\b/i.test(title) && summary.length >= 60 && content.length >= 500 && words >= 80;
     });
     return usefulRows.map(row => ({
       id: row.id,
