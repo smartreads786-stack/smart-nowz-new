@@ -5,6 +5,8 @@ const FEEDS = [
   ["BBC Asia", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "World"],
   ["BBC Top Stories", "https://feeds.bbci.co.uk/news/rss.xml", "World"],
   ["Google News Pakistan", "https://news.google.com/rss/search?q=Pakistan+OR+Islamabad+OR+Karachi+OR+Lahore+OR+Peshawar+OR+Quetta&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
+  ["Google News Pakistan Latest", "https://news.google.com/rss/search?q=Pakistan+news&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
+  ["Google News Pakistan Politics", "https://news.google.com/rss/search?q=Pakistan+politics+OR+government+OR+parliament&hl=en-PK&gl=PK&ceid=PK:en", "Pakistan"],
   ["Dawn Pakistan", "https://www.dawn.com/feeds/pakistan/", "Pakistan"],
   ["BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml", "World"],
   ["BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml", "Business"],
@@ -178,7 +180,7 @@ export async function onRequest(context) {
           "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
         },
         cf: { cacheTtl: 300, cacheEverything: true },
-        signal: AbortSignal.timeout(3000)
+        signal: AbortSignal.timeout(6000)
       });
       if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
       return parseFeed(await response.text(), source, category);
