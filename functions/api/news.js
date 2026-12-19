@@ -145,14 +145,7 @@ async function getPublishedStories(env) {
     );
     if (!response.ok) return [];
     const rows = await response.json();
-    const usefulRows = rows.filter(row => {
-      const title = String(row.title_en || "").trim();
-      const summary = String(row.summary_en || "").trim();
-      const content = String(row.content_en || "").trim();
-      const words = content.split(/\s+/).filter(Boolean).length;
-      return !/^smart nowz\b/i.test(title) && summary.length >= 60 && content.length >= 500 && words >= 80;
-    });
-    return usefulRows.map(row => ({
+    return rows.map(row => ({
       id: row.id,
       title: row.title_en || "SMART NOWZ",
       title_ur: row.title_ur || "",
