@@ -18,6 +18,14 @@ function paragraphs(value = "") {
   return String(value).trim().split(/\n\s*\n/).filter(Boolean)
     .map(part => "<p>" + esc(part).replace(/\n/g, "<br>") + "</p>").join("\n");
 }
+function isUsefulArticle(story) {
+  const title = String(story.title_en || "").trim();
+  const summary = String(story.summary_en || "").trim();
+  const content = String(story.content_en || "").trim();
+  const words = content.split(/\s+/).filter(Boolean).length;
+  if (!title || /^smart nowz\b/i.test(title)) return false;
+  return summary.length >= 60 && content.length >= 500 && words >= 80;
+}
 function page(title, message, status = 404) {
   return new Response(`<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | SMART NOWZ</title><meta name="robots" content="noindex,follow"></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:20px;line-height:2"><h1>SMART NOWZ</h1><p>${esc(message)}</p><a href="/">ہوم پیج پر واپس جائیں</a></body></html>`, {
     status, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" }
@@ -39,6 +47,7 @@ export async function onRequest({ params }) {
     if (!story) return page("خبر دستیاب نہیں", "یہ خبر موجود نہیں یا شائع نہیں کی گئی۔");
     const titleEn = story.title_en || "SMART NOWZ";
     const title = titleEn;
+    const indexable = isUsefulArticle(story);
     const description = (story.summary_en || story.content_en || titleEn).slice(0, 300);
     const image = safeUrl(story.image_url || "");
     const source = safeUrl(story.source_url || "");
@@ -76,13 +85,13 @@ export async function onRequest({ params }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | SMART NOWZ</title>
 <meta name="description" content="${esc(description)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="${indexable ? "index,follow,max-image-preview:large" : "noindex,follow"}">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="SMART NOWZ">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">${datePublished ? '<meta property="article:published_time" content="' + esc(datePublished) + '">' : ""}${image ? '<meta property="og:image" content="' + esc(image) + '"><meta property="og:image:alt" content="' + esc(title) + '">' : ""}
 <meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
-<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>
+${indexable ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>' : ""}
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172433;font-family:Arial,"Noto Nastaliq Urdu",sans-serif;line-height:2}
 header{background:#102b46;color:#fff;padding:18px 5vw}header a{color:#f0b429;text-decoration:none;font-weight:bold}
