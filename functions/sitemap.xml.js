@@ -18,7 +18,7 @@ export async function onRequest({ request }) {
 
   function addUrl(path, lastmod, priority, changefreq) {
     const loc = origin + path;
-    const safeDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod || "") ? lastmod : today;
+    const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(lastmod || "") ? lastmod : today;
     urls.set(loc,
       "<url><loc>" + xmlEscape(loc) + "</loc><lastmod>" + safeDate +
       "</lastmod><changefreq>" + changefreq + "</changefreq><priority>" +
@@ -44,7 +44,7 @@ export async function onRequest({ request }) {
       if (Array.isArray(stories)) {
         for (const story of stories) {
           const title = String(story.title_en || "").trim();
-          if (!title || /^smart nowz\\b/i.test(title) ||
+          if (!title || /^smart nowz\b/i.test(title) ||
               story.id === null || story.id === undefined || story.id === "") continue;
 
           const parsed = story.published_at ? new Date(story.published_at) : null;
@@ -59,10 +59,10 @@ export async function onRequest({ request }) {
     // Static URLs remain available; a temporary database issue must not break XML.
   }
 
-  const body = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n" +
-    "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\\n" +
-    Array.from(urls.values()).map(url => "  " + url).join("\\n") +
-    "\\n</urlset>";
+  const body = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+    "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
+    Array.from(urls.values()).map(url => "  " + url).join("\n") +
+    "\n</urlset>";
 
   return new Response(body, {
     status: 200,
