@@ -28,7 +28,7 @@ export async function onRequest({ request }) {
   }
 
   addUrl("/", today, "1.0", "hourly");
-  for (const path of ["/about.html", "/contact.html", "/privacy.html"]) {
+  for (const path of ["/about", "/contact", "/privacy"]) {
     addUrl(path, today, "0.5", "monthly");
   }
 
