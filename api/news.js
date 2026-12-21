@@ -35,9 +35,9 @@ async function getPublishedStories() {
     })).filter(row => row.title_en);
   } catch (_) { return []; }
 }
-function decode(s=""){return s.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").trim()}
-function tag(xml,name){const re=new RegExp("<"+name+"(?:\\\\s[^>]*)?>([\\s\\S]*?)</"+name+">","i");return decode((xml.match(re)||[, ""])[1])}
-function parse(xml,source,category){return [...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)].map(m=>{const x=m[1];const image=(x.match(/<media:thumbnail[^>]+url=["']([^"']+)/i)||x.match(/<media:content[^>]+url=["']([^"']+)/i)||x.match(/<enclosure[^>]+url=["']([^"']+)/i)||[, ""])[1];return {title:tag(x,"title"),link:tag(x,"link"),image,source,category}}).filter(x=>x.title&&/^https:\\/\\//i.test(x.link)&&!/[\\u0600-\\u06FF]/.test(x.title))}
+function decode(s=""){return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").trim()}
+function tag(xml,name){const re=new RegExp("<"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+name+">","i");return decode((xml.match(re)||[, ""])[1])}
+function parse(xml,source,category){return [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].map(m=>{const x=m[1];const image=(x.match(/<media:thumbnail[^>]+url=["']([^"']+)/i)||x.match(/<media:content[^>]+url=["']([^"']+)/i)||x.match(/<enclosure[^>]+url=["']([^"']+)/i)||[, ""])[1];return {title:tag(x,"title"),link:tag(x,"link"),image,source,category}}).filter(x=>x.title&&/^https:\/\//i.test(x.link)&&!/[\u0600-\u06FF]/.test(x.title))}
 module.exports = async function handler(req,res){
   res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=600");
   if(req.method!=="GET")return res.status(405).json({success:false,error:"Method not allowed"});
