@@ -13,7 +13,11 @@ const FEEDS = [
   ["BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml", "Technology"],
   ["BBC Education", "https://feeds.bbci.co.uk/news/education/rss.xml", "Education"],
   ["BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml", "Sports"],
-  ["Google News World", "https://news.google.com/rss/search?q=world+news&hl=en&gl=US&ceid=US:en", "World"]
+  ["Google News World", "https://news.google.com/rss/search?q=world+news&hl=en&gl=US&ceid=US:en", "World"],
+  ["Google News Business", "https://news.google.com/rss/search?q=business+economy+markets&hl=en&gl=US&ceid=US:en", "Business"],
+  ["Google News Technology", "https://news.google.com/rss/search?q=technology+AI+cybersecurity&hl=en&gl=US&ceid=US:en", "Technology"],
+  ["Google News Sports", "https://news.google.com/rss/search?q=sports+cricket+football&hl=en&gl=US&ceid=US:en", "Sports"],
+  ["Google News Education", "https://news.google.com/rss/search?q=education+universities+schools&hl=en&gl=US&ceid=US:en", "Education"]
 ];
 
 
