@@ -8,6 +8,7 @@ Disallow: /admin.html
 Disallow: /api/
 
 Sitemap: ${origin}/sitemap.xml
+Sitemap: ${origin}/news-sitemap.xml
 `;
   return new Response(body, {
     headers: {
