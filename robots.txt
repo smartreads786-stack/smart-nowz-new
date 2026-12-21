@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Allow: /api/news
+Disallow: /admin.html
 Disallow: /api/
 
 Sitemap: https://smart-nowz-new.pages.dev/sitemap.xml
+Sitemap: https://smart-nowz-new.pages.dev/news-sitemap.xml
