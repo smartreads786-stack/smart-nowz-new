@@ -90,7 +90,15 @@ export async function onRequest({ params }) {
 <meta property="og:type" content="article"><meta property="og:site_name" content="SMART NOWZ">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">${datePublished ? '<meta property="article:published_time" content="' + esc(datePublished) + '">' : ""}${image ? '<meta property="og:image" content="' + esc(image) + '"><meta property="og:image:alt" content="' + esc(title) + '">' : ""}
-<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
+<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}"><!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SFKSGV1993"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SFKSGV1993');
+</script>
+<!-- End Google Analytics 4 -->
 ${indexable ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>' : ""}
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172433;font-family:Arial,"Noto Nastaliq Urdu",sans-serif;line-height:2}
@@ -127,7 +135,7 @@ ${story.summary_en ? '<p class="summary">' + esc(story.summary_en) + '</p>' : ""
         "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; frame-ancestors 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://region1.google-analytics.com; base-uri 'self'; frame-ancestors 'none'"
       }
     });
   } catch (_) {
