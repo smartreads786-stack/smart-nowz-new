@@ -35,7 +35,7 @@ export async function onRequest({ request }) {
   // Match the exact published-story query used by the site's live news API.
   try {
     const endpoint = SUPABASE_URL +
-      "/rest/v1/news?select=id,title_en,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=1000";
+      "/rest/v1/news?select=id,title_en,summary_en,content_en,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=1000";
     const response = await fetch(endpoint, {
       headers: {
         apikey: SUPABASE_KEY,
@@ -50,8 +50,12 @@ export async function onRequest({ request }) {
       if (Array.isArray(stories)) {
         for (const story of stories) {
           const title = String(story.title_en || "").trim();
+          const summary = String(story.summary_en || "").trim();
+          const content = String(story.content_en || "").trim();
+          const words = content.split(/\s+/).filter(Boolean).length;
           if (!title || /^smart nowz\b/i.test(title) ||
-              story.id === null || story.id === undefined || story.id === "") continue;
+              story.id === null || story.id === undefined || story.id === "" ||
+              summary.length < 60 || content.length < 500 || words < 80) continue;
           const parsed = story.published_at ? new Date(story.published_at) : null;
           const lastmod = parsed && !Number.isNaN(parsed.getTime())
             ? parsed.toISOString().slice(0, 10)
