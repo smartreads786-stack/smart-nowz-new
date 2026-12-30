@@ -95,7 +95,7 @@ function parseFeed(xml, source, category) {
     // These feeds are already scoped to Pakistan by their publisher/query; trust their entries.
     if (source.startsWith("Google News Pakistan") || source === "Dawn Pakistan" || source === "The Express Tribune Pakistan" || source === "The Nation Pakistan") return true;
     // Do not label general Asia stories as Pakistan news.
-    const pakistanTerms = /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif|پاکستان|اسلام آباد|کراچی|لاہور|پشاور|کوئٹہ|ملتان|راولپنڈی|بلوچستان|پنجاب|سندھ|خیبر/i;
+    const pakistanTerms = /\bpakistan\b|\bpakistani\b|islamabad|karachi|lahore|peshawar|quetta|balochistan|punjab|sindh|khyber|imran khan|shehbaz sharif/i;
     return pakistanTerms.test(item.title + " " + item.summary_en);
   });
 }
