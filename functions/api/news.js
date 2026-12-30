@@ -146,7 +146,7 @@ async function getPublishedStories(env) {
   if (!supabaseUrl || !supabaseKey) return [];
   try {
     const response = await fetch(
-      supabaseUrl + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=40",
+      supabaseUrl + "/rest/v1/news?select=id,title_en,category,image_url,summary_en,content_en,source_url,published_at&status=eq.published&title_en=not.is.null&order=published_at.desc&limit=40",
       { headers: { apikey: supabaseKey }, signal: AbortSignal.timeout(5000) }
     );
     if (!response.ok) return [];
@@ -154,15 +154,12 @@ async function getPublishedStories(env) {
     return rows.map(row => ({
       id: row.id,
       title: row.title_en || "SMART NOWZ",
-      title_ur: row.title_ur || "",
       title_en: row.title_en || "",
       link: safeHttps(row.source_url || ""),
       image: safeHttps(row.image_url || ""),
       source: "SMART NOWZ",
-      category: ({ "پاکستان":"Pakistan", "دنیا":"World", "کاروبار":"Business", "Technology":"Technology", "کھیل":"Sports", "صحت":"Health", "تعلیم":"Education" }[row.category] || row.category || "Pakistan"),
-      summary_ur: row.summary_ur || "",
+      category: row.category || "Pakistan",
       summary_en: row.summary_en || "",
-      content_ur: row.content_ur || "",
       content_en: row.content_en || "",
       published_at: row.published_at || ""
     }));
@@ -205,7 +202,7 @@ export async function onRequest(context) {
   // Headlines come only from live publisher feeds and published SMART NOWZ stories.
   const editorialStories = [];
   const combined = [...editorialStories, ...ownStories, ...feedResults.flatMap(result => result.status === "fulfilled" ? result.value : [])]
-    .map(item => ({ ...item, summary_en: cleanText(item.summary_en), summary_ur: cleanText(item.summary_ur) }));
+    .map(item => ({ ...item, summary_en: cleanText(item.summary_en) }));
   const seen = new Set();
   const uniqueItems = combined.filter(item => {
     const key = item.link || item.title.toLocaleLowerCase();
