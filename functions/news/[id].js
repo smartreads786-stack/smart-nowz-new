@@ -27,24 +27,24 @@ function isUsefulArticle(story) {
   return summary.length >= 60 && content.length >= 500 && words >= 80;
 }
 function page(title, message, status = 404) {
-  return new Response(`<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | SMART NOWZ</title><meta name="robots" content="noindex,follow"></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:20px;line-height:2"><h1>SMART NOWZ</h1><p>${esc(message)}</p><a href="/">ہوم پیج پر واپس جائیں</a></body></html>`, {
+  return new Response(`<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | SMART NOWZ</title><meta name="robots" content="noindex,follow"></head><body style="font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:20px;line-height:2"><h1>SMART NOWZ</h1><p>${esc(message)}</p><a href="/">Back to homepage</a></body></html>`, {
     status, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" }
   });
 }
 
 export async function onRequest({ params }) {
   const id = String(params.id || "");
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return page("خبر دستیاب نہیں", "یہ خبر دستیاب نہیں۔");
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return page("Story unavailable", "یہ Story unavailable۔");
   try {
-    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,title_ur,title_en,category,image_url,summary_ur,summary_en,content_ur,content_en,source_url,published_at,created_at&status=eq.published&title_en=not.is.null&id=eq." + encodeURIComponent(id) + "&limit=1";
+    const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,title_en,category,image_url,summary_en,content_en,source_url,published_at,created_at&status=eq.published&title_en=not.is.null&id=eq." + encodeURIComponent(id) + "&limit=1";
     const response = await fetch(endpoint, {
       headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
       signal: AbortSignal.timeout(8000)
     });
-    if (!response.ok) return page("خبر دستیاب نہیں", "خبر لوڈ نہیں ہو سکی۔ کچھ دیر بعد دوبارہ کوشش کریں.", 503);
+    if (!response.ok) return page("Story unavailable", "The story could not be loaded. Please try again later.", 503);
     const rows = await response.json();
     const story = rows[0];
-    if (!story) return page("خبر دستیاب نہیں", "یہ خبر موجود نہیں یا شائع نہیں کی گئی۔");
+    if (!story) return page("Story unavailable", "This story does not exist or has not been published.");
     const titleEn = story.title_en || "SMART NOWZ";
     const title = titleEn;
     const indexable = isUsefulArticle(story);
@@ -101,7 +101,7 @@ export async function onRequest({ params }) {
 <!-- End Google Analytics 4 -->
 ${indexable ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>' : ""}
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172433;font-family:Arial,"Noto Nastaliq Urdu",sans-serif;line-height:2}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#172433;font-family:Arial,sans-serif;line-height:2}
 header{background:#102b46;color:#fff;padding:18px 5vw}header a{color:#f0b429;text-decoration:none;font-weight:bold}
 main{max-width:850px;margin:28px auto;padding:26px;background:#fff;border-radius:14px;box-shadow:0 4px 18px #102b4612}
 h1{font-size:clamp(25px,5vw,38px);line-height:1.8;margin:8px 0 12px}
@@ -139,6 +139,6 @@ ${story.summary_en ? '<p class="summary">' + esc(story.summary_en) + '</p>' : ""
       }
     });
   } catch (_) {
-    return page("عارضی خرابی", "خبر اس وقت لوڈ نہیں ہو سکی۔ براہ کرم کچھ دیر بعد دوبارہ کوشش کریں۔", 503);
+    return page("Temporary error", "The story could not be loaded right now. Please try again later.", 503);
   }
 }
