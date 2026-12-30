@@ -34,7 +34,7 @@ function page(title, message, status = 404) {
 
 export async function onRequest({ params }) {
   const id = String(params.id || "");
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return page("Story unavailable", "یہ Story unavailable۔");
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return page("Story unavailable", "This story is unavailable.");
   try {
     const endpoint = SUPABASE_URL + "/rest/v1/news?select=id,title_en,category,image_url,summary_en,content_en,source_url,published_at,created_at&status=eq.published&title_en=not.is.null&id=eq." + encodeURIComponent(id) + "&limit=1";
     const response = await fetch(endpoint, {
